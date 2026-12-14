@@ -8,17 +8,28 @@ interface AuditEvent {
 }
 const rows = ref<AuditEvent[]>([])
 const targetType = ref('')
+const appliedType = ref('')
+const pageSize = 50
 const offset = ref(0)
+const hasNext = ref(false)
 const loading = ref(false)
 const error = ref('')
 
+function search() {
+  appliedType.value = targetType.value.trim().toUpperCase()
+  offset.value = 0
+  void load()
+}
+
 async function load() {
+  hasNext.value = false
   loading.value = true; error.value = ''; rows.value = []
   try {
-    const params: Record<string, string | number> = { limit: 50, offset: offset.value }
-    if (targetType.value) params.targetType = targetType.value.trim().toUpperCase()
+    const params: Record<string, string | number> = { limit: pageSize + 1, offset: offset.value }
+    if (appliedType.value) params.targetType = appliedType.value
     const response = await api.get<Envelope<AuditEvent[]>>('/audit-events', { params })
-    rows.value = response.data.data
+    hasNext.value = response.data.data.length > pageSize
+    rows.value = response.data.data.slice(0, pageSize)
   } catch (reason) { error.value = errorMessage(reason) }
   finally { loading.value = false }
 }
@@ -37,10 +48,11 @@ onMounted(load)
     <section class="admin-panel">
       <form
         class="audit-filter"
-        @submit.prevent="offset = 0; load()"
+        @submit.prevent="search()"
       >
         <label>目标类型（可选）<input
           v-model="targetType"
+          :disabled="loading"
           maxlength="32"
           pattern="[A-Za-z_]{1,32}"
           list="audit-targets"
@@ -72,7 +84,7 @@ onMounted(load)
           type="button"
           class="outline-button"
           :disabled="loading"
-          @click="targetType = ''; offset = 0; load()"
+          @click="targetType = ''; search()"
         >
           清除筛选
         </button>
@@ -113,13 +125,13 @@ onMounted(load)
         <button
           class="outline-button"
           :disabled="offset === 0 || loading"
-          @click="offset = Math.max(0, offset - 50); load()"
+          @click="offset = Math.max(0, offset - pageSize); load()"
         >
           上一页
-        </button><span>每页 50 条</span><button
+        </button><span>第 {{ offset / pageSize + 1 }} 页 · 每页 {{ pageSize }} 条</span><button
           class="outline-button"
-          :disabled="rows.length < 50 || loading"
-          @click="offset += 50; load()"
+          :disabled="!hasNext || loading"
+          @click="offset += pageSize; load()"
         >
           下一页
         </button>
