@@ -16,36 +16,9 @@ const syncExamples = computed(() => {
   }
   return []
 })
-const adminLinks = computed(() => {
-  const user = session.user
-  if (!user) return []
-  return [
-    { path: '/admin/spaces', label: '楼宇', permission: 'space:manage', role: 'SYSTEM_ADMIN' },
-    { path: '/admin/rooms', label: '房间', permission: 'space:manage' },
-    { path: '/admin/seats', label: '座位', permission: 'space:manage' },
-    { path: '/admin/users', label: '用户', permission: 'user:manage', role: 'SYSTEM_ADMIN' },
-    { path: '/admin/roles', label: '角色', permission: 'role:manage', role: 'SYSTEM_ADMIN' },
-    { path: '/admin/settings', label: '参数', permission: 'settings:manage', role: 'SYSTEM_ADMIN' },
-    { path: '/admin/audit', label: '审计', permission: 'audit:view', role: 'SYSTEM_ADMIN' },
-  ].filter((link) => user.permissions.includes(link.permission) && (!link.role || user.roles.includes(link.role)))
-})
 const canViewReservations = computed(() => session.user?.permissions.includes('reservation:view:self') ?? false)
 const canViewSpaces = computed(() => session.user?.permissions.includes('space:view') ?? false)
-const canViewClassroomApplications = computed(() => session.user?.roles.includes('STUDENT') ?? false)
-const canViewRepairs = computed(() => session.user?.roles.includes('STUDENT') ?? false)
-const canApproveClassrooms = computed(() => {
-  const user = session.user
-  return Boolean(user && user.permissions.includes('classroom:approve')
-    && user.roles.some((role) => role === 'ROOM_ADMIN' || role === 'DEPARTMENT_ADMIN'))
-})
-const canViewMaintenance = computed(() => {
-  const user = session.user
-  return Boolean(user && (user.roles.includes('PROPERTY_STAFF')
-    || (user.roles.includes('PROPERTY_MANAGER') && user.permissions.includes('maintenance:assign'))))
-})
-const homeLink = computed(() => route.path.startsWith('/admin')
-  ? adminLinks.value[0]?.path ?? '/'
-  : canViewReservations.value ? '/student/home' : canViewSpaces.value ? '/student/rooms' : '/')
+const isStudent = computed(() => session.user?.roles.includes('STUDENT') ?? false)
 
 async function logout() {
   session.logout()
@@ -70,7 +43,7 @@ onUnmounted(() => globalThis.window.removeEventListener('campus:session-expired'
     <header class="app-header">
       <RouterLink
         class="identity"
-        :to="homeLink"
+        :to="session.landingPath"
       >
         <span class="identity-mark">校</span><span>校园资源服务平台</span>
       </RouterLink>
@@ -83,7 +56,7 @@ onUnmounted(() => globalThis.window.removeEventListener('campus:session-expired'
             房间查询
           </RouterLink>
           <RouterLink
-            v-for="link in adminLinks"
+            v-for="link in session.adminLinks"
             :key="link.path"
             :to="link.path"
           >
@@ -113,32 +86,32 @@ onUnmounted(() => globalThis.window.removeEventListener('campus:session-expired'
             预约历史
           </RouterLink>
           <RouterLink
-            v-if="canViewClassroomApplications"
+            v-if="isStudent"
             to="/student/classroom-applications"
           >
             教室申请
           </RouterLink>
           <RouterLink
-            v-if="canViewRepairs"
+            v-if="isStudent"
             to="/student/repairs"
           >
             物业报修
           </RouterLink>
           <RouterLink
-            v-if="canApproveClassrooms"
+            v-if="session.canApprove"
             to="/approvals"
           >
             教室审批
           </RouterLink>
           <RouterLink
-            v-if="canViewMaintenance"
+            v-if="session.canManageMaintenance"
             to="/maintenance"
           >
             维修工单
           </RouterLink>
           <RouterLink
-            v-if="adminLinks.length"
-            :to="adminLinks[0].path"
+            v-if="session.adminLinks.length"
+            :to="session.adminLinks[0].path"
           >
             管理
           </RouterLink>
@@ -153,22 +126,25 @@ onUnmounted(() => globalThis.window.removeEventListener('campus:session-expired'
         </button>
       </div>
     </header>
-    <aside
+    <details
       v-if="syncExamples.length"
+      :key="route.path"
       class="sync-guide"
-      aria-label="同步状态说明"
     >
-      <strong>状态说明</strong>
-      <span
-        v-for="label in syncExamples"
-        :key="label"
-        class="sync-pending"
-      >{{ label }}</span>
-      <span class="sync-failed">{{ statusLabel('SYNC_FAILED') }}</span>
-    </aside>
+      <summary>如何判断房间占用或释放是否成功？</summary>
+      <div>
+        <span
+          v-for="label in syncExamples"
+          :key="label"
+          class="sync-pending"
+        >{{ label }}</span>
+        <span class="sync-failed">{{ statusLabel('SYNC_FAILED') }}</span>
+      </div>
+      <p>黄色表示正在处理，红色表示同步失败。请在详情中确认结果，失败时联系管理员核实。</p>
+    </details>
     <RouterView />
     <footer class="app-footer">
-      校园资源服务平台 · 学生服务
+      校园资源服务平台
     </footer>
   </div>
   <RouterView v-else />

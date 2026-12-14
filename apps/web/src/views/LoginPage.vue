@@ -18,7 +18,10 @@ async function submit() {
   error.value = ''
   try {
     await session.login({ username: username.value.trim(), password: password.value })
-    await router.replace(typeof route.query.redirect === 'string' ? route.query.redirect : '/student/home')
+    const redirect = route.query.redirect
+    const resume = typeof redirect === 'string' && redirect.startsWith('/') &&
+      !redirect.startsWith('//') && !redirect.includes('\\') && router.resolve(redirect).meta.requiresAuth
+    await router.replace(resume ? redirect : session.landingPath)
   } catch (reason) { error.value = errorMessage(reason) }
   finally { submitting.value = false }
 }
@@ -36,7 +39,7 @@ async function submit() {
       </p>
       <h1>欢迎回来</h1>
       <p class="description">
-        使用校园平台账号登录，管理你的学习空间预约。
+        使用校园平台账号登录，进入你的业务页面。
       </p>
       <label for="username">用户名</label>
       <input

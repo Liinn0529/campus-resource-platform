@@ -33,7 +33,9 @@ h3 { font-size: 20px; margin: 18px 0 5px; }
 dt { color: #728186; flex-shrink: 0; }
 dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
 .commit { font-family: ui-monospace, monospace; font-size: 12px; }
-.sync-guide { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 16px auto; padding: 0 20px; max-width: 1120px; font-size: 13px; }
+.sync-guide { width: min(100% - 36px, 1120px); margin: 16px auto; font-size: 13px; color: #445f59; }
+.sync-guide summary { cursor: pointer; }
+.sync-guide div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .sync-guide span { border-radius: 6px; padding: 4px 8px; }
 .sync-pending { color: #784700; background: #fff1ce; }
 .sync-failed { color: #932522; background: #ffebe8; }
@@ -44,6 +46,7 @@ dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
 footer { margin: 28px 0; font-size: 12px; color: #718286; line-height: 1.8; }
 .not-found { padding-top: 90px; }
 .forbidden-page { width: min(100% - 48px, 680px); margin: 0 auto; }
+.forbidden-page a { display: inline-block; margin: 20px 24px 0 0; }
 .login-page { min-height: 100vh; display: grid; place-items: center; padding: 32px 20px; background: radial-gradient(ellipse at top left, #e3efeb, transparent 48%), #f5f7f7; }
 .login-card { width: min(100%, 420px); display: flex; flex-direction: column; padding: 42px; background: white; border: 1px solid #dfe6e5; border-radius: 14px; box-shadow: 0 18px 55px #173e3210; }
 .login-card .identity-mark { width: 44px; height: 44px; margin-bottom: 28px; }
@@ -231,9 +234,10 @@ footer { margin: 28px 0; font-size: 12px; color: #718286; line-height: 1.8; }
   .service-grid { grid-template-columns: 1fr; }
   .service-card { padding: 22px; }
   .login-card { padding: 30px 24px; }
-  .app-header { padding: 0 18px; gap: 14px; flex-wrap: wrap; min-height: 64px; }
-  .app-header nav { order: 3; flex: 0 0 100%; width: 100%; height: 44px; gap: 22px; }
-  .app-header nav a { font-size: 12px; }
+  .app-header { padding: 12px 18px 0; gap: 8px 14px; flex-wrap: wrap; min-height: 64px; }
+  .app-header nav { order: 3; flex: 0 0 100%; width: 100%; height: auto; gap: 0 8px; display: grid; grid-template-columns: repeat(auto-fit, minmax(76px, 1fr)); }
+  .app-header nav a { font-size: 13px; justify-content: center; min-height: 40px; }
+  .app-header nav:has(a:nth-child(6):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .account { margin-left: auto; gap: 10px; font-size: 12px; }
   .student-page, .app-footer { width: calc(100% - 36px); }
   .welcome-panel { margin-top: 24px; padding: 25px 23px 66px; }

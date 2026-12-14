@@ -59,5 +59,5 @@ router.beforeEach(async (to) => {
   }
   if (to.meta.requiresRole && !session.user?.roles.includes(to.meta.requiresRole)) return '/forbidden'
   if (to.meta.requiresPermission && !session.user?.permissions.includes(to.meta.requiresPermission)) return '/forbidden'
-  if (to.path === '/login' && session.authenticated) return '/student/home'
+  if (to.path === '/login' && session.authenticated) return session.landingPath
 })
