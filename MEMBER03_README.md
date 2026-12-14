@@ -21,10 +21,14 @@
 export COMPOSE_PROJECT_NAME=campus-member-03
 ./scripts/dev-up.sh
 pnpm install --frozen-lockfile
-pnpm --filter @campus/web exec vite --config vite.member03.config.ts
+pnpm --dir apps/web dev
 ```
 
-浏览器打开 `http://127.0.0.1:5173/tests/member03/index.html`。这是**test-only隔离验收入口**，登录和业务都请求真实D/M2/M3，不含生产mock，不创建额外账号。密码使用本人私有.env中的现有演示密码。若共享API未提供，页面显示实际错误。
+使用 Vite 输出的地址打开正式入口。共享路由和会话接入后，分别使用学生、审批人和物业账号验证下列路径。若只显示运行状态页或 404，说明共享入口尚未接入，不能计为验收通过。
+
+- 学生申请与报修：`/student/classroom-applications`、`/student/repairs`。
+- 两级审批：`/approvals`、`/approvals/:id`。
+- 物业工单：`/maintenance`、`/maintenance/:id`。用真实编号替换 `:id`，核查报修人可直接查看本人详情，但不能进入管理列表。
 
 成员二维护的生产App/main/router/api/session/global CSS原样保留。正式集成只需由成员二：
 

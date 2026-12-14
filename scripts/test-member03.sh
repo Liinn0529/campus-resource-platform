@@ -8,4 +8,4 @@ pnpm install --frozen-lockfile
 pnpm lint
 pnpm typecheck
 pnpm test
-pnpm --filter @campus/web exec vite build --config vite.member03.config.ts
+pnpm --dir apps/web build
