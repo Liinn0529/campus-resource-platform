@@ -24,7 +24,9 @@ function displayTime(value: string) {
         >校</span>
         <span>校园资源服务平台</span>
       </div>
-      <span class="environment">工程环境检查</span>
+      <RouterLink to="/login">
+        登录平台
+      </RouterLink>
     </header>
 
     <section
@@ -32,7 +34,7 @@ function displayTime(value: string) {
       aria-labelledby="page-title"
     >
       <p class="eyebrow">
-        PHASE 07 · 物业报修工单
+        校园资源服务平台 · 运行监测
       </p>
       <h1 id="page-title">
         服务运行状态
@@ -41,7 +43,7 @@ function displayTime(value: string) {
         检查基础服务是否在线，以及当前运行的构建版本。
       </p>
       <div class="scope-note">
-        已提供预约、教室审批与物业工单接口。本页用于运行检查；房间占用联动和完整业务页面将在后续阶段开放。
+        核对部署版本时，请比较同一服务的完整 Git 提交号和构建时间。带有 -dirty 的版本包含未提交的改动。
       </div>
     </section>
 
@@ -98,7 +100,7 @@ function displayTime(value: string) {
           >
             <div><dt>版本</dt><dd>{{ service.info.version }}</dd></div>
             <div>
-              <dt>提交</dt><dd
+              <dt>Git SHA</dt><dd
                 class="commit"
                 :title="service.info.gitCommit"
               >

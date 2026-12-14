@@ -2,10 +2,20 @@
 import { useRoute, useRouter } from 'vue-router'
 import { computed, onMounted, onUnmounted } from 'vue'
 import { useSessionStore } from './stores/session'
+import { statusLabel } from './workflows/policy'
 
 const route = useRoute()
 const router = useRouter()
 const session = useSessionStore()
+const syncExamples = computed(() => {
+  if (['classroom-applications', 'approvals', 'approval-detail'].includes(String(route.name))) {
+    return [statusLabel('APPROVED_PENDING_SYNC'), statusLabel('RELEASING')]
+  }
+  if (['student-repairs', 'maintenance', 'maintenance-detail'].includes(String(route.name))) {
+    return [statusLabel('BLOCKING_ROOM'), statusLabel('WAITING_ACCEPTANCE', 'RELEASE')]
+  }
+  return []
+})
 const adminLinks = computed(() => {
   const user = session.user
   if (!user) return []
@@ -66,6 +76,12 @@ onUnmounted(() => globalThis.window.removeEventListener('campus:session-expired'
       </RouterLink>
       <nav aria-label="主导航">
         <template v-if="route.path.startsWith('/admin')">
+          <RouterLink
+            v-if="canViewSpaces"
+            to="/student/rooms"
+          >
+            房间查询
+          </RouterLink>
           <RouterLink
             v-for="link in adminLinks"
             :key="link.path"
@@ -137,6 +153,19 @@ onUnmounted(() => globalThis.window.removeEventListener('campus:session-expired'
         </button>
       </div>
     </header>
+    <aside
+      v-if="syncExamples.length"
+      class="sync-guide"
+      aria-label="同步状态说明"
+    >
+      <strong>状态说明</strong>
+      <span
+        v-for="label in syncExamples"
+        :key="label"
+        class="sync-pending"
+      >{{ label }}</span>
+      <span class="sync-failed">{{ statusLabel('SYNC_FAILED') }}</span>
+    </aside>
     <RouterView />
     <footer class="app-footer">
       校园资源服务平台 · 学生服务

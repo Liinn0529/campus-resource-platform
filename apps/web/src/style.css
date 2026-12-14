@@ -32,7 +32,11 @@ h3 { font-size: 20px; margin: 18px 0 5px; }
 .build-details div { display: flex; justify-content: space-between; gap: 16px; margin-top: 8px; font-size: 12px; line-height: 1.6; }
 dt { color: #728186; flex-shrink: 0; }
 dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
-.commit { font-family: ui-monospace, monospace; font-size: 10px; }
+.commit { font-family: ui-monospace, monospace; font-size: 12px; }
+.sync-guide { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 16px auto; padding: 0 20px; max-width: 1120px; font-size: 13px; }
+.sync-guide span { border-radius: 6px; padding: 4px 8px; }
+.sync-pending { color: #784700; background: #fff1ce; }
+.sync-failed { color: #932522; background: #ffebe8; }
 .service-message { color: #738185; font-size: 13px; line-height: 1.8; }
 .health-status { color: #617278; font-size: 12px; margin: 0 0 12px; }
 .health-status strong { color: #172e35; }

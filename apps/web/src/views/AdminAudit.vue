@@ -13,7 +13,7 @@ const loading = ref(false)
 const error = ref('')
 
 async function load() {
-  loading.value = true; error.value = ''
+  loading.value = true; error.value = ''; rows.value = []
   try {
     const params: Record<string, string | number> = { limit: 50, offset: offset.value }
     if (targetType.value) params.targetType = targetType.value.trim().toUpperCase()
@@ -43,8 +43,27 @@ onMounted(load)
           v-model="targetType"
           maxlength="32"
           pattern="[A-Za-z_]{1,32}"
-          placeholder="例如 USER、ROOM"
-        ></label><button
+          list="audit-targets"
+          placeholder="输入或选择目标类型"
+        ></label>
+        <datalist id="audit-targets">
+          <option value="RESERVATION">
+            座位预约
+          </option>
+          <option value="CLASSROOM_REQUEST">
+            教室申请
+          </option>
+          <option value="MAINTENANCE_TICKET">
+            物业工单
+          </option>
+          <option value="USER">
+            用户
+          </option>
+          <option value="ROOM">
+            房间
+          </option>
+        </datalist>
+        <button
           class="primary-button"
           :disabled="loading"
         >
@@ -65,7 +84,7 @@ onMounted(load)
       >
         {{ error }}
       </p><p
-        v-if="loading"
+        v-else-if="loading"
         class="empty-state"
       >
         正在读取审计记录…
