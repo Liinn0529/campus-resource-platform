@@ -169,6 +169,35 @@ class ExternalAuditApiTest extends ApiTestSupport {
     }
 
     @Test
+    void completionReleaseAndRecoveryEventsReplayOnlyForTheirOwnModules() {
+        verifyReplay("M1", "COMPLETED", "RESERVATION", RESERVATION_TOKEN);
+        for (String action : List.of("CANCEL_REQUESTED", "EXPIRY_RELEASE_REQUESTED", "RELEASE_ATTEMPTED",
+                "RELEASE_RETRY_SCHEDULED", "RELEASE_CONFIRMED", "RECOVERY_REQUESTED")) {
+            verifyReplay("M2", action, "CLASSROOM_REQUEST", CLASSROOM_TOKEN);
+        }
+        verifyReplay("M3", "RECOVERY_REQUESTED", "MAINTENANCE_TICKET", MAINTENANCE_TOKEN);
+
+        for (var response : List.of(
+                receive(event("M2", "COMPLETED", "CLASSROOM_REQUEST", "123"), CLASSROOM_TOKEN),
+                receive(event("M1", "RECOVERY_REQUESTED", "RESERVATION", "123"), RESERVATION_TOKEN))) {
+            assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_ENTITY);
+            assertThat(response.getBody().get("code")).isEqualTo("AUDIT_EVENT_NOT_ALLOWED");
+        }
+    }
+
+    private void verifyReplay(String module, String action, String type, String token) {
+        var payload = new HashMap<>(event(module, action, type, "123"));
+        if (!action.equals("CANCEL_REQUESTED") && !action.equals("RECOVERY_REQUESTED")) {
+            payload.put("actorUserId", null);
+        }
+        var created = receive(payload, token);
+        assertThat(created.getStatusCode()).as("%s %s", module, action).isEqualTo(HttpStatus.CREATED);
+        var replay = receive(payload, token);
+        assertThat(replay.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(data(created).get("id")).isNotNull().isEqualTo(data(replay).get("id"));
+    }
+
+    @Test
     void concurrentIdenticalAndConflictingReplaysKeepOneImmutableReceipt() throws Exception {
         var identical = event("M1", "CREATED", "RESERVATION", "reservation:concurrent-same");
         var identicalResponses = concurrentReceive(List.of(identical, identical, identical, identical,

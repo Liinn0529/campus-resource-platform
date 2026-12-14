@@ -4121,6 +4121,99 @@
         ]
       },
       "ExternalAuditEvent": {
+        "oneOf": [
+          {
+            "properties": {
+              "sourceModule": {
+                "enum": [
+                  "M1"
+                ]
+              },
+              "entityType": {
+                "enum": [
+                  "RESERVATION"
+                ]
+              },
+              "action": {
+                "enum": [
+                  "CREATED",
+                  "REBOOKED",
+                  "CANCELLED",
+                  "CHECKED_IN",
+                  "NO_SHOW",
+                  "COMPLETED"
+                ]
+              }
+            }
+          },
+          {
+            "properties": {
+              "sourceModule": {
+                "enum": [
+                  "M2"
+                ]
+              },
+              "entityType": {
+                "enum": [
+                  "CLASSROOM_REQUEST"
+                ]
+              },
+              "action": {
+                "enum": [
+                  "SUBMITTED",
+                  "REJECTED",
+                  "FIRST_APPROVED",
+                  "FINAL_APPROVED",
+                  "CANCELLED",
+                  "AUTO_CANCELLED",
+                  "SYNC_FAILED",
+                  "SYNC_ATTEMPTED",
+                  "OCCUPANCY_CONFIRMED",
+                  "SYNC_RETRY_SCHEDULED",
+                  "CANCEL_REQUESTED",
+                  "EXPIRY_RELEASE_REQUESTED",
+                  "RELEASE_ATTEMPTED",
+                  "RELEASE_RETRY_SCHEDULED",
+                  "RELEASE_CONFIRMED",
+                  "RECOVERY_REQUESTED"
+                ]
+              }
+            }
+          },
+          {
+            "properties": {
+              "sourceModule": {
+                "enum": [
+                  "M3"
+                ]
+              },
+              "entityType": {
+                "enum": [
+                  "MAINTENANCE_TICKET"
+                ]
+              },
+              "action": {
+                "enum": [
+                  "REPORTED",
+                  "ASSIGNED",
+                  "START_REQUESTED",
+                  "FINISHED",
+                  "ACCEPT_REQUESTED",
+                  "ACCEPTANCE_REJECTED",
+                  "CANCELLED",
+                  "REVIEWED",
+                  "ESCALATED",
+                  "SYNC_FAILED",
+                  "SYNC_ATTEMPTED",
+                  "OCCUPANCY_CONFIRMED",
+                  "RELEASE_CONFIRMED",
+                  "SYNC_RETRY_SCHEDULED",
+                  "RECOVERY_REQUESTED"
+                ]
+              }
+            }
+          }
+        ],
         "type": "object",
         "additionalProperties": false,
         "properties": {

@@ -35,13 +35,15 @@ class AuditController {
     private static final Map<String, String> PRODUCERS = Map.of(
             "M1", "reservation-service", "M2", "classroom-service", "M3", "maintenance-service");
     private static final Map<String, Set<String>> ALLOWED_ACTIONS = Map.of(
-            "M1", Set.of("CREATED", "REBOOKED", "CANCELLED", "CHECKED_IN", "NO_SHOW"),
+            "M1", Set.of("CREATED", "REBOOKED", "CANCELLED", "CHECKED_IN", "NO_SHOW", "COMPLETED"),
             "M2", Set.of("SUBMITTED", "REJECTED", "FIRST_APPROVED", "FINAL_APPROVED", "CANCELLED",
                     "AUTO_CANCELLED", "SYNC_FAILED", "SYNC_ATTEMPTED", "OCCUPANCY_CONFIRMED",
-                    "SYNC_RETRY_SCHEDULED"),
+                    "SYNC_RETRY_SCHEDULED", "CANCEL_REQUESTED", "EXPIRY_RELEASE_REQUESTED", "RELEASE_ATTEMPTED",
+                    "RELEASE_RETRY_SCHEDULED", "RELEASE_CONFIRMED", "RECOVERY_REQUESTED"),
             "M3", Set.of("REPORTED", "ASSIGNED", "START_REQUESTED", "FINISHED", "ACCEPT_REQUESTED",
                     "ACCEPTANCE_REJECTED", "CANCELLED", "REVIEWED", "ESCALATED", "SYNC_FAILED",
-                    "SYNC_ATTEMPTED", "OCCUPANCY_CONFIRMED", "RELEASE_CONFIRMED", "SYNC_RETRY_SCHEDULED"));
+                    "SYNC_ATTEMPTED", "OCCUPANCY_CONFIRMED", "RELEASE_CONFIRMED", "SYNC_RETRY_SCHEDULED",
+                    "RECOVERY_REQUESTED"));
     private final AuditService service;
 
     AuditController(AuditService service) {

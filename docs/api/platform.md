@@ -4,6 +4,8 @@
 
 ## 地址、认证与响应
 
+平台服务从 `CAMPUS_CORS_ORIGINS` 读取允许访问公开 API 的浏览器来源，多个来源用英文逗号分隔。未设置时仅允许本地 localhost 和 127.0.0.1 的 18080、5173 端口（HTTP）。部署时将完整来源（协议、主机和可选端口）传入平台容器，覆盖本地默认值。禁止通配符和空列表。该设置不向浏览器开放内部接口。
+
 公开 API 由本地网关 `http://127.0.0.1:18080/api/v1` 代理至 platform-service。除登录外，下列公开 API 都要求 `Authorization: Bearer <access JWT>`。固定 HS256、issuer `https://campus-resource.local/platform`、audience `campus-web`，默认 15 分钟有效期；同时检查 exp、iat、nbf、subject 和 authVersion。签名秘密来自私有运行环境，不通过 issuer 域名发现密钥，不提供 refresh token。
 
 认证后每个请求重新读取用户启用状态、角色和权限。停用或密码变更使已有 JWT 无效；角色/权限/房间范围调整在后续请求立即生效。用户名不区分为独立“学号”字段；第一版用同一个 username 标识登录，不接学校统一身份认证。响应中的用户对象不包含密码哈希或 authVersion。
@@ -160,6 +162,6 @@ M1 持久队列使用相同 sourceRefId 处理超时后回执未知和进程恢�
 
 `POST /internal/v1/audit-events` 通过M1/M2/M3各自现有的独立服务凭据鉴别来源，D要求认证服务身份与 `sourceModule` 一致。载荷只含 `sourceModule`、稳定 `sourceEventId`、白名单 `action`、白名单 `entityType`、`entityId`、可空 `actorUserId`、`occurredAt` 和 `sourceRequestId`；不收正文或个人详情。生产者必须从其真实用户认证上下文写入actor，系统事件为null，D信任该已认证生产者并校验 actor 外键，不跨schema核查业务表。
 
-来源动作草案：M1 `RESERVATION` 允许 `CREATED/REBOOKED/CANCELLED/CHECKED_IN/NO_SHOW`；M2 `CLASSROOM_REQUEST` 允许 `SUBMITTED/REJECTED/FIRST_APPROVED/FINAL_APPROVED/CANCELLED/AUTO_CANCELLED/SYNC_FAILED/SYNC_ATTEMPTED/OCCUPANCY_CONFIRMED/SYNC_RETRY_SCHEDULED`；M3 `MAINTENANCE_TICKET` 允许 `REPORTED/ASSIGNED/START_REQUESTED/FINISHED/ACCEPT_REQUESTED/ACCEPTANCE_REJECTED/CANCELLED/REVIEWED/ESCALATED/SYNC_FAILED/SYNC_ATTEMPTED/OCCUPANCY_CONFIRMED/RELEASE_CONFIRMED/SYNC_RETRY_SCHEDULED`。动作枚举须由各模块负责人核对并由成员四复核，不代表生产者已实现投递。
+来源动作草案：M1 `RESERVATION` 允许 `CREATED/REBOOKED/CANCELLED/CHECKED_IN/NO_SHOW/COMPLETED`；M2 `CLASSROOM_REQUEST` 允许 `SUBMITTED/REJECTED/FIRST_APPROVED/FINAL_APPROVED/CANCELLED/AUTO_CANCELLED/SYNC_FAILED/SYNC_ATTEMPTED/OCCUPANCY_CONFIRMED/SYNC_RETRY_SCHEDULED/CANCEL_REQUESTED/EXPIRY_RELEASE_REQUESTED/RELEASE_ATTEMPTED/RELEASE_RETRY_SCHEDULED/RELEASE_CONFIRMED/RECOVERY_REQUESTED`；M3 `MAINTENANCE_TICKET` 允许 `REPORTED/ASSIGNED/START_REQUESTED/FINISHED/ACCEPT_REQUESTED/ACCEPTANCE_REJECTED/CANCELLED/REVIEWED/ESCALATED/SYNC_FAILED/SYNC_ATTEMPTED/OCCUPANCY_CONFIRMED/RELEASE_CONFIRMED/SYNC_RETRY_SCHEDULED/RECOVERY_REQUESTED`。动作枚举须由各模块负责人核对并由成员四复核，不代表生产者已实现投递。
 
 新 `(source_service,sourceEventId)` 返回201与 `id/status=ACCEPTED`；相同键、相同载荷重放返回200及原ID；相同键载荷不一致返回409 `AUDIT_EVENT_SOURCE_CONFLICT`；来源身份不匹配403，动作/目标不在白名单422 `AUDIT_EVENT_NOT_ALLOWED`。重放比较把 `occurredAt` 转为 Instant 后截断到微秒，与 PostgreSQL 时间精度一致；落入同一微秒的亚微秒差异按相同载荷处理。此时间等价规则是待负责人和成员四确认的契约提案。插入和去重由D事务及唯一约束裁决，业务事件与投递队列仍由各生产者在自己的schema内原子保存并负责重试；D接收成功才表示审计已持久化，不表示业务事件生产者已确认投递。字段、白名单和actor可信边界均待人工评审。
