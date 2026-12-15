@@ -104,3 +104,5 @@ campus-resource-platform/
 尚未选择开源许可证；上传仓库不自动授予额外使用许可。
 
 Phase6为已交付历史基线。本轮M3返修保留原占用并重开维修周期/期限，验收接受排入释放，匹配RELEASED回执才COMPLETED；每级当前资格由D读取，系统管理员无默认越权覆盖。工单正文不写日志。超时事件与escalated字段已提供，完整Web标记仍在Phase9。
+
+成员一独立演示入口：[`scripts/demo/member01/run-demo.cmd`](scripts/demo/member01/run-demo.cmd)，使用说明见 [成员一演示](docs/review/member-01-demo.md)。

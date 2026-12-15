@@ -16,7 +16,7 @@ from urllib.parse import urlencode
 from uuid import uuid4
 from zoneinfo import ZoneInfo
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[4]
 spec = importlib.util.spec_from_file_location("shared_smoke", ROOT / "scripts/smoke-phase-3.py")
 shared = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(shared)

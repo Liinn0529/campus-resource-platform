@@ -80,6 +80,7 @@ services:
       CAMPUS_BUSINESS_ZONE: ${CAMPUS_BUSINESS_ZONE:?Run ./scripts/init-env.sh first}
       M1_CLASSROOM_TOKEN: ${M1_CLASSROOM_TOKEN:?Run ./scripts/init-env.sh first}
       M1_MAINTENANCE_TOKEN: ${M1_MAINTENANCE_TOKEN:?Run ./scripts/init-env.sh first}
+      CAMPUS_CORS_ORIGINS: ${CAMPUS_CORS_ORIGINS:-http://127.0.0.1:18080,http://localhost:18080,http://127.0.0.1:5173,http://localhost:5173}
       M1_COMPLETION_ENABLED: ${M1_COMPLETION_ENABLED:-false}
       M1_AUDIT_DISPATCH_ENABLED: ${M1_AUDIT_DISPATCH_ENABLED:-false}
     build:

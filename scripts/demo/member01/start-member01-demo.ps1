@@ -1,5 +1,5 @@
 $ErrorActionPreference = 'Stop'
-$repo = Split-Path $PSScriptRoot -Parent
+$repo = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../..'))
 Set-Location $repo
 $url = 'http://127.0.0.1:18081/'
 function Test-Demo {
@@ -13,7 +13,7 @@ if (-not (Test-Demo)) {
     if ($LASTEXITCODE -ne 0) { throw 'Docker startup failed. See docs/runbooks/member-01-windows.md.' }
     $wslRepo = (& wsl.exe -d Ubuntu-20.04 -- wslpath -a $repo).Trim()
     New-Item -ItemType Directory -Force -Path .local | Out-Null
-    $process = Start-Process -FilePath wsl.exe -ArgumentList @('-d', 'Ubuntu-20.04', '--cd', $wslRepo, '--exec', 'env', 'COMPOSE_PROJECT_NAME=campus-member-01', 'python3.9', 'scripts/member01-demo/server.py') -WindowStyle Hidden -RedirectStandardOutput "$repo/.local/member01-demo-server.log" -RedirectStandardError "$repo/.local/member01-demo-server-error.log" -PassThru
+    $process = Start-Process -FilePath wsl.exe -ArgumentList @('-d', 'Ubuntu-20.04', '--cd', $wslRepo, '--exec', 'env', 'COMPOSE_PROJECT_NAME=campus-member-01', 'python3.9', 'scripts/demo/member01/app/server.py') -WindowStyle Hidden -RedirectStandardOutput "$repo/.local/member01-demo-server.log" -RedirectStandardError "$repo/.local/member01-demo-server-error.log" -PassThru
     $process.Id | Set-Content .local/member01-demo-server.pid
     for ($attempt = 0; $attempt -lt 30; $attempt++) {
         if (Test-Demo) { break }
