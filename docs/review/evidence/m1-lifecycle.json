@@ -1,0 +1,103 @@
+{
+  "id": "m1-lifecycle",
+  "title": "Check-in code verification",
+  "invariant": "INV-05",
+  "module": "services/reservation-service",
+  "file": "services/reservation-service/src/main/java/cn/campus/resource/reservation/LifecycleService.java",
+  "test_class": "ReservationLifecycleTest",
+  "git_commit": "a9604fe4ecee21f3687c926feb142987bc5d1ee0",
+  "build_revision": "a9604fe4ecee21f3687c926feb142987bc5d1ee0-dirty",
+  "unit_only": false,
+  "m2_first_only": false,
+  "database": "local-postgres",
+  "started_utc": "2026-12-15T10:06:27.469201+00:00",
+  "status": "KILLED",
+  "stages": {
+    "upstream": {
+      "command": [
+        "mvn",
+        "-B",
+        "-ntp",
+        "-pl",
+        "services/platform-service",
+        "package",
+        "-DskipTests",
+        "-DgitCommit=a9604fe4ecee21f3687c926feb142987bc5d1ee0-dirty"
+      ],
+      "exit_code": 0
+    },
+    "baseline": {
+      "command": [
+        "mvn",
+        "-B",
+        "-ntp",
+        "-pl",
+        "services/reservation-service",
+        "test",
+        "-Dtest=ReservationLifecycleTest",
+        "-DfailIfNoTests=true",
+        "-DgitCommit=a9604fe4ecee21f3687c926feb142987bc5d1ee0-dirty"
+      ],
+      "exit_code": 0,
+      "failures": [],
+      "tests": 18
+    },
+    "mutant": {
+      "command": [
+        "mvn",
+        "-B",
+        "-ntp",
+        "-pl",
+        "services/reservation-service",
+        "test",
+        "-Dtest=ReservationLifecycleTest",
+        "-DfailIfNoTests=true",
+        "-DgitCommit=a9604fe4ecee21f3687c926feb142987bc5d1ee0-dirty"
+      ],
+      "exit_code": 1,
+      "failures": [
+        {
+          "test": "ReservationLifecycleTest.validatesTheActualDCodeForTheBookingsRoomAndRejectsWrongValuesWithoutWriting",
+          "type": "org.opentest4j.AssertionFailedError",
+          "line": 100,
+          "difference": "422->200"
+        },
+        {
+          "test": "ReservationLifecycleTest.realDCodeLookupTimeoutFailsClosedWithoutChangingTheReservation",
+          "type": "org.opentest4j.AssertionFailedError",
+          "line": 398,
+          "difference": "503->200"
+        }
+      ],
+      "tests": 18
+    },
+    "restored": {
+      "command": [
+        "mvn",
+        "-B",
+        "-ntp",
+        "-pl",
+        "services/reservation-service",
+        "test",
+        "-Dtest=ReservationLifecycleTest",
+        "-DfailIfNoTests=true",
+        "-DgitCommit=a9604fe4ecee21f3687c926feb142987bc5d1ee0-dirty"
+      ],
+      "exit_code": 0,
+      "failures": [],
+      "tests": 18
+    }
+  },
+  "maven_exit_code": 1,
+  "revision_check": "caller-supplied archive SHA",
+  "edits": [
+    {
+      "line": 51,
+      "before": "if (!platform.verifyCheckinCode(previous.roomId(), code)) {",
+      "after": "if (false) {"
+    }
+  ],
+  "sha256": "aba3900b4bc4b5dc4a6fa47ef1704bae58d054d33bbcd4695213abd54717c714",
+  "restored": true,
+  "finished_utc": "2026-12-15T10:09:14.820012+00:00"
+}

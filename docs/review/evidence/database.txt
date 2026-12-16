@@ -1,0 +1,16 @@
+Target: 127.0.0.1:28450
+PASS: platform migration versions 1,2,3,4,5 TCP credentials, schema isolation, app DDL/history denials (SQLSTATE 42501)
+PASS: reservation migration versions 1,2,3,4 TCP credentials, schema isolation, app DDL/history denials (SQLSTATE 42501)
+PASS: classroom migration versions 1,2,3 TCP credentials, schema isolation, app DDL/history denials (SQLSTATE 42501)
+PASS: maintenance migration versions 1,2,3 TCP credentials, schema isolation, app DDL/history denials (SQLSTATE 42501)
+PASS: platform app cannot update, delete or truncate audit history (SQLSTATE 42501)
+PASS: reservation V2 gates, unique sources, ledger/state/event consistency {"activeOccupancies": 0, "cancelledActiveOccupancies": 0, "cancelledReservations": 1, "reservation_event": 2, "room_gate": 2, "seat_occupancy": 3, "seat_reservation": 1}
+PASS: check-in/no-show uniqueness, automated event actors, reminder windows and actual D receipts {"checkin": 0, "notifications": 0, "reminder": 0, "violation": 0}
+PASS: classroom approval stages, owner separation and event checks
+PASS: maintenance owner and assignee separation, escalation and review checks
+PASS: M2 -> M1 matched 1 occupancy receipts
+PASS: M3 -> M1 matched 1 occupancy receipts
+PASS: reservation.audit_delivery valid state counts {'ACCEPTED': '2'}
+PASS: classroom.audit_outbox valid state counts {'DELIVERED': '8'}
+PASS: maintenance.audit_outbox valid state counts {'DELIVERED': '11'}
+PASS: minimum seed counts {"building": 3, "permission": 14, "role": 7, "role_permission": 35, "room": 6, "seat": 44, "user": 9, "user_role": 9, "user_room_scope": 2}

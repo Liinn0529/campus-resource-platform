@@ -1,0 +1,30 @@
+Ran 20 tests in 0.480s
+
+OK
+CROSS-BRANCH STATIC PREFLIGHT (not an integration test)
+[OK] reservation.v1.json: 11 paths
+[OK] platform.v1.json: 32 paths
+[OK] classroom.v1.json: 6 paths
+[OK] maintenance.v1.json: 10 paths
+[OK] M1 audit actions covered: 6
+[OK] M2 audit actions covered: 16
+[OK] M3 audit actions covered: 15
+[OK] M2 POST and DELETE match M1 controller and OpenAPI paths
+[OK] M3 POST and DELETE match M1 controller and OpenAPI paths
+[OK] nginx.conf blocks /internal and /actuator with 404
+CROSS-BRANCH STATIC PREFLIGHT (not an integration test) PASSED
+STATIC NEGATIVE TESTS (cross-branch)
+[OK] M1 audit actions covered: 6
+[EXPECTED REJECTION] M1 V4__completion_and_audit_delivery.sql missing from AuditController.ALLOWED_ACTIONS: ['COMPLETED']
+[OK] M1: 6/6 omissions rejected
+[OK] M1 audit actions covered: 6
+[OK] M2 audit actions covered: 16
+[EXPECTED REJECTION] M2 V3__release_and_audit.sql missing from AuditController.ALLOWED_ACTIONS: ['RECOVERY_REQUESTED']
+[OK] M2: 16/16 omissions rejected
+[OK] M2 audit actions covered: 16
+[OK] M3 audit actions covered: 15
+[EXPECTED REJECTION] M3 V3__recovery_and_audit.sql missing from AuditController.ALLOWED_ACTIONS: ['RECOVERY_REQUESTED']
+[OK] M3: 15/15 omissions rejected
+[OK] M3 audit actions covered: 15
+PASS: all in-memory omissions detected, original controller unchanged
+PASS: static cross-branch preflight only. No integration or CI verdict.

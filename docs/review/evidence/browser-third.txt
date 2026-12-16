@@ -1,0 +1,29 @@
+Running 1 test using 1 worker
+
+多分支临时联调，仅核对每个服务的独立版本，不能证明已合并或云端同版 {
+  platform: '54addbf3c0e47f2213fa7227642c27fbe1cb474a',
+  reservation: 'a9604fe4ecee21f3687c926feb142987bc5d1ee0',
+  classroom: 'e9c65772883c7d26c2c124bbc5edff7a00ff2c40',
+  maintenance: 'e9c65772883c7d26c2c124bbc5edff7a00ff2c40'
+}
+M2 申请 #3 占用 #7 保持，M3 工单 #3 占用 #8 已释放
+已验证本轮房间 #26、预约 #3、教室申请 #3、维修工单 #3 的审计记录
+  ok 1 e2e\integrated-cross-module.spec.ts:213:1 › Role4 · 四服务版本、20 条路由、两级审批、维修返工与释放、移动预约及跨模块审计 (1.4m)
+
+  1 passed (1.4m)
+Target: 127.0.0.1:28450
+PASS: platform migration versions 1,2,3,4,5 TCP credentials, schema isolation, app DDL/history denials (SQLSTATE 42501)
+PASS: reservation migration versions 1,2,3,4 TCP credentials, schema isolation, app DDL/history denials (SQLSTATE 42501)
+PASS: classroom migration versions 1,2,3 TCP credentials, schema isolation, app DDL/history denials (SQLSTATE 42501)
+PASS: maintenance migration versions 1,2,3 TCP credentials, schema isolation, app DDL/history denials (SQLSTATE 42501)
+PASS: platform app cannot update, delete or truncate audit history (SQLSTATE 42501)
+PASS: reservation V2 gates, unique sources, ledger/state/event consistency {"activeOccupancies": 0, "cancelledActiveOccupancies": 0, "cancelledReservations": 3, "reservation_event": 6, "room_gate": 6, "seat_occupancy": 9, "seat_reservation": 3}
+PASS: check-in/no-show uniqueness, automated event actors, reminder windows and actual D receipts {"checkin": 0, "notifications": 0, "reminder": 0, "violation": 0}
+PASS: classroom approval stages, owner separation and event checks
+PASS: maintenance owner and assignee separation, escalation and review checks
+PASS: M2 -> M1 matched 3 occupancy receipts
+PASS: M3 -> M1 matched 3 occupancy receipts
+PASS: reservation.audit_delivery valid state counts {'ACCEPTED': '6'}
+PASS: classroom.audit_outbox valid state counts {'DELIVERED': '24'}
+PASS: maintenance.audit_outbox valid state counts {'DELIVERED': '33'}
+PASS: minimum seed counts {"building": 5, "permission": 14, "role": 7, "role_permission": 35, "room": 10, "seat": 52, "user": 17, "user_role": 17, "user_room_scope": 6}

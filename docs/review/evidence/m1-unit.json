@@ -1,0 +1,84 @@
+{
+  "id": "m1-time-rules",
+  "title": "Maximum reservation duration",
+  "invariant": "INV-04",
+  "module": "services/reservation-service",
+  "file": "services/reservation-service/src/main/java/cn/campus/resource/reservation/TimeRules.java",
+  "test_class": "TimeRulesTest",
+  "git_commit": "a9604fe4ecee21f3687c926feb142987bc5d1ee0",
+  "build_revision": "a9604fe4ecee21f3687c926feb142987bc5d1ee0",
+  "unit_only": true,
+  "m2_first_only": false,
+  "database": "none",
+  "started_utc": "2026-12-15T09:55:14.675532+00:00",
+  "status": "UNIT_KILLED",
+  "stages": {
+    "baseline": {
+      "command": [
+        "mvn",
+        "-B",
+        "-ntp",
+        "-pl",
+        "services/reservation-service",
+        "test",
+        "-Dtest=TimeRulesTest",
+        "-DfailIfNoTests=true",
+        "-DgitCommit=a9604fe4ecee21f3687c926feb142987bc5d1ee0"
+      ],
+      "exit_code": 0,
+      "failures": [],
+      "tests": 4
+    },
+    "mutant": {
+      "command": [
+        "mvn",
+        "-B",
+        "-ntp",
+        "-pl",
+        "services/reservation-service",
+        "test",
+        "-Dtest=TimeRulesTest",
+        "-DfailIfNoTests=true",
+        "-DgitCommit=a9604fe4ecee21f3687c926feb142987bc5d1ee0"
+      ],
+      "exit_code": 1,
+      "failures": [
+        {
+          "test": "TimeRulesTest.appliesTheCurrentMaximumAndFailsClosedForAnInvalidUpstreamSetting",
+          "type": "org.opentest4j.AssertionFailedError",
+          "line": 50,
+          "difference": "ApiFailure not thrown"
+        }
+      ],
+      "tests": 4
+    },
+    "restored": {
+      "command": [
+        "mvn",
+        "-B",
+        "-ntp",
+        "-pl",
+        "services/reservation-service",
+        "test",
+        "-Dtest=TimeRulesTest",
+        "-DfailIfNoTests=true",
+        "-DgitCommit=a9604fe4ecee21f3687c926feb142987bc5d1ee0"
+      ],
+      "exit_code": 0,
+      "failures": [],
+      "tests": 4
+    }
+  },
+  "maven_exit_code": 1,
+  "revision_check": "caller-supplied archive SHA",
+  "edits": [
+    {
+      "line": 40,
+      "before": "if (Duration.between(interval.startAt(), interval.endAt()).getSeconds() > (long) maxHours * 3600) {",
+      "after": "if (false) {"
+    }
+  ],
+  "sha256": "0aba54a9597a48847d99c824271ef8361f9ee77529854e7b025614880458c3f8",
+  "restored": true,
+  "finished_utc": "2026-12-15T09:55:38.980603+00:00"
+}

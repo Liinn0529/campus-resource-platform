@@ -1,0 +1,40 @@
+waiting for server to start.... done
+server started
+ready demo 28450
+platform UP {'service': 'platform-service', 'version': '0.1.0-SNAPSHOT', 'gitCommit': 'cf265a7ca2ea2e6b7807a1acdc762f2beaff0e34', 'buildTime': '2026-12-15T09:55:03Z'}
+reservation UP {'service': 'reservation-service', 'version': '0.1.0-SNAPSHOT', 'gitCommit': 'cf265a7ca2ea2e6b7807a1acdc762f2beaff0e34', 'buildTime': '2026-12-15T09:55:03Z'}
+classroom UP {'service': 'classroom-service', 'version': '0.1.0-SNAPSHOT', 'gitCommit': 'cf265a7ca2ea2e6b7807a1acdc762f2beaff0e34', 'buildTime': '2026-12-15T09:55:03Z'}
+maintenance UP {'service': 'maintenance-service', 'version': '0.1.0-SNAPSHOT', 'gitCommit': 'cf265a7ca2ea2e6b7807a1acdc762f2beaff0e34', 'buildTime': '2026-12-15T09:55:03Z'}
+Target: 127.0.0.1:28450
+PASS: platform migration versions 1,2,3,4 TCP credentials, schema isolation, app DDL/history denials (SQLSTATE 42501)
+PASS: reservation migration versions 1,2,3 TCP credentials, schema isolation, app DDL/history denials (SQLSTATE 42501)
+PASS: classroom migration versions 1,2 TCP credentials, schema isolation, app DDL/history denials (SQLSTATE 42501)
+PASS: maintenance migration versions 1,2 TCP credentials, schema isolation, app DDL/history denials (SQLSTATE 42501)
+PASS: platform app cannot update, delete or truncate audit history (SQLSTATE 42501)
+PASS: reservation V2 gates, unique sources, ledger/state/event consistency {"activeOccupancies": 0, "cancelledActiveOccupancies": 0, "cancelledReservations": 0, "reservation_event": 0, "room_gate": 0, "seat_occupancy": 0, "seat_reservation": 0}
+PASS: check-in/no-show uniqueness, automated event actors, reminder windows and actual D receipts {"checkin": 0, "notifications": 0, "reminder": 0, "violation": 0}
+PASS: classroom V2 stages, owner separation, decisions/events and truthful Phase 8 dependency {"approval_action": 0, "approval_step": 0, "classroom_event": 0, "classroom_request": 0}
+PASS: maintenance V2 owner/staff decisions, escalation/review consistency and truthful Phase8 dependency {"repair_ticket": 0, "ticket_event": 0, "ticket_review": 0}
+PASS: captured Phase 7 fingerprints for an upgrade without concurrent writes
+PASS: minimum seed counts {"building": 2, "permission": 14, "role": 7, "role_permission": 35, "room": 4, "seat": 40, "user": 5, "user_role": 5, "user_room_scope": 0}
+platform UP {'service': 'platform-service', 'version': '0.1.0-SNAPSHOT', 'gitCommit': '54addbf3c0e47f2213fa7227642c27fbe1cb474a', 'buildTime': '2026-12-15T09:54:38Z'}
+reservation UP {'service': 'reservation-service', 'version': '0.1.0-SNAPSHOT', 'gitCommit': 'a9604fe4ecee21f3687c926feb142987bc5d1ee0', 'buildTime': '2026-12-15T09:51:47Z'}
+classroom UP {'service': 'classroom-service', 'version': '0.1.0-SNAPSHOT', 'gitCommit': 'e9c65772883c7d26c2c124bbc5edff7a00ff2c40', 'buildTime': '2026-12-15T09:54:51Z'}
+maintenance UP {'service': 'maintenance-service', 'version': '0.1.0-SNAPSHOT', 'gitCommit': 'e9c65772883c7d26c2c124bbc5edff7a00ff2c40', 'buildTime': '2026-12-15T09:54:51Z'}
+Target: 127.0.0.1:28450
+PASS: platform migration versions 1,2,3,4,5 TCP credentials, schema isolation, app DDL/history denials (SQLSTATE 42501)
+PASS: reservation migration versions 1,2,3,4 TCP credentials, schema isolation, app DDL/history denials (SQLSTATE 42501)
+PASS: classroom migration versions 1,2,3 TCP credentials, schema isolation, app DDL/history denials (SQLSTATE 42501)
+PASS: maintenance migration versions 1,2,3 TCP credentials, schema isolation, app DDL/history denials (SQLSTATE 42501)
+PASS: platform app cannot update, delete or truncate audit history (SQLSTATE 42501)
+PASS: reservation V2 gates, unique sources, ledger/state/event consistency {"activeOccupancies": 0, "cancelledActiveOccupancies": 0, "cancelledReservations": 0, "reservation_event": 0, "room_gate": 0, "seat_occupancy": 0, "seat_reservation": 0}
+PASS: check-in/no-show uniqueness, automated event actors, reminder windows and actual D receipts {"checkin": 0, "notifications": 0, "reminder": 0, "violation": 0}
+PASS: classroom approval stages, owner separation and event checks
+PASS: maintenance owner and assignee separation, escalation and review checks
+EMPTY: no M2 occupancy receipts. Exercise the real workflow and rerun for coverage.
+EMPTY: no M3 occupancy receipts. Exercise the real workflow and rerun for coverage.
+PASS: reservation.audit_delivery valid state counts (empty)
+PASS: classroom.audit_outbox valid state counts (empty)
+PASS: maintenance.audit_outbox valid state counts (empty)
+PASS: unchanged Phase 7 row counts and fingerprints across 27 tables
+PASS: minimum seed counts {"building": 2, "permission": 14, "role": 7, "role_permission": 35, "room": 4, "seat": 40, "user": 5, "user_role": 5, "user_room_scope": 0}

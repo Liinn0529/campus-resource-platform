@@ -1,0 +1,90 @@
+{
+  "id": "d-rbac",
+  "title": "Token invalidation after a password change",
+  "invariant": "INV-06",
+  "module": "services/platform-service",
+  "file": "services/platform-service/src/main/java/cn/campus/resource/platform/PlatformSecurity.java",
+  "test_class": "AuthenticationApiTest",
+  "git_commit": "54addbf3c0e47f2213fa7227642c27fbe1cb474a",
+  "build_revision": "54addbf3c0e47f2213fa7227642c27fbe1cb474a-dirty",
+  "unit_only": false,
+  "m2_first_only": false,
+  "database": "local-postgres",
+  "started_utc": "2026-12-15T10:02:57.819492+00:00",
+  "status": "KILLED",
+  "stages": {
+    "baseline": {
+      "command": [
+        "mvn",
+        "-B",
+        "-ntp",
+        "-pl",
+        "services/platform-service",
+        "test",
+        "-Dtest=AuthenticationApiTest",
+        "-DfailIfNoTests=true",
+        "-DgitCommit=54addbf3c0e47f2213fa7227642c27fbe1cb474a-dirty"
+      ],
+      "exit_code": 0,
+      "failures": [],
+      "tests": 12
+    },
+    "mutant": {
+      "command": [
+        "mvn",
+        "-B",
+        "-ntp",
+        "-pl",
+        "services/platform-service",
+        "test",
+        "-Dtest=AuthenticationApiTest",
+        "-DfailIfNoTests=true",
+        "-DgitCommit=54addbf3c0e47f2213fa7227642c27fbe1cb474a-dirty"
+      ],
+      "exit_code": 1,
+      "failures": [
+        {
+          "test": "AuthenticationApiTest.rejectsSignedTokensWithInvalidIssuerAudienceExpiryNotBeforeAndAuthenticationVersion",
+          "type": "org.opentest4j.AssertionFailedError",
+          "line": 254,
+          "difference": "401->200"
+        },
+        {
+          "test": "AuthenticationApiTest.passwordChangeUsesBcryptAndInvalidatesThePreviousTokenAndPassword",
+          "type": "org.opentest4j.AssertionFailedError",
+          "line": 189,
+          "difference": "401->200"
+        }
+      ],
+      "tests": 12
+    },
+    "restored": {
+      "command": [
+        "mvn",
+        "-B",
+        "-ntp",
+        "-pl",
+        "services/platform-service",
+        "test",
+        "-Dtest=AuthenticationApiTest",
+        "-DfailIfNoTests=true",
+        "-DgitCommit=54addbf3c0e47f2213fa7227642c27fbe1cb474a-dirty"
+      ],
+      "exit_code": 0,
+      "failures": [],
+      "tests": 12
+    }
+  },
+  "maven_exit_code": 1,
+  "revision_check": "caller-supplied archive SHA",
+  "edits": [
+    {
+      "line": 167,
+      "before": "if (user == null || !user.enabled() || user.authVersion() != authVersion) { throw invalid(); }",
+      "after": "if (user == null || !user.enabled()) { throw invalid(); }"
+    }
+  ],
+  "sha256": "d21201d29ceb834f492654a20587606958bee7579f5c4e0ce7d30f93486b8c87",
+  "restored": true,
+  "finished_utc": "2026-12-15T10:04:31.558190+00:00"
+}
