@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
-import axios, { AxiosError } from 'axios'
+import axios, { AxiosError, AxiosHeaders } from 'axios'
 import { useRuntimeStore } from '../src/stores/runtime'
 
 const get = vi.spyOn(axios, 'get')
@@ -21,6 +21,20 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers())
 
 describe('runtime health aggregation', () => {
+  it('preserves explicit DOWN on 503 without treating a gateway error as a health report', async () => {
+    get.mockImplementation((url) => {
+      if (!url.endsWith('/health')) return reply(url)
+      const data = url.includes('/platform/') ? { status: 'DOWN' } : 'Unavailable'
+      return Promise.reject(new AxiosError('Unavailable', 'ERR_BAD_RESPONSE', undefined, undefined, {
+        status: 503, statusText: 'Unavailable', data, headers: {}, config: { headers: new AxiosHeaders() },
+      }))
+    })
+    const store = useRuntimeStore()
+    await store.refresh()
+    expect(store.services.map((s) => s.healthStatus)).toEqual(['DOWN', null, null, null])
+    expect(store.services.every((s) => s.state === 'unavailable')).toBe(true)
+  })
+
   it('reads both endpoints for each service before reporting success', async () => {
     const store = useRuntimeStore()
     expect(store.services.every((s) => s.state === 'pending')).toBe(true)

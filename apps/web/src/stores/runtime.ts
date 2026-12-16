@@ -74,6 +74,10 @@ export const useRuntimeStore = defineStore('runtime', {
             service.errors.push('健康接口返回格式无效')
           }
         } else {
+          const response = axios.isAxiosError(health.reason) ? health.reason.response : undefined
+          if (response?.status === 503 && response.data?.status === 'DOWN') {
+            service.healthStatus = 'DOWN'
+          }
           service.errors.push(requestError('健康接口', health.reason))
         }
         if (info.status === 'fulfilled') {
