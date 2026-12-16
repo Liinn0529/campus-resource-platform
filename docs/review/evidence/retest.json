@@ -1,0 +1,212 @@
+[
+  {
+    "name": "cn.campus.resource.classroom.ClassroomWorkflowTest",
+    "tests": "14",
+    "failures": "1",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "name": "cn.campus.resource.classroom.Member03ReleaseWorkflowTest",
+    "tests": "8",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "name": "cn.campus.resource.classroom.OccupancyReleaseClientTest",
+    "tests": "13",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "name": "cn.campus.resource.classroom.PlatformClientBoundaryTest",
+    "tests": "5",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "name": "cn.campus.resource.classroom.RuntimeEndpointsTest",
+    "tests": "5",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "name": "cn.campus.resource.classroom.SynchronizationBoundaryTest",
+    "tests": "4",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "name": "cn.campus.resource.maintenance.MaintenanceSynchronizationBoundaryTest",
+    "tests": "5",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "name": "cn.campus.resource.maintenance.MaintenanceWorkflowTest",
+    "tests": "11",
+    "failures": "1",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "name": "cn.campus.resource.maintenance.Member03MaintenanceWorkflowTest",
+    "tests": "6",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "name": "cn.campus.resource.maintenance.OccupancyReleaseClientTest",
+    "tests": "13",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "name": "cn.campus.resource.maintenance.PlatformClientBoundaryTest",
+    "tests": "5",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "name": "cn.campus.resource.maintenance.RuntimeEndpointsTest",
+    "tests": "5",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "name": "cn.campus.resource.platform.AuthenticationApiTest",
+    "tests": "12",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "name": "cn.campus.resource.platform.CommonResourcesTest",
+    "tests": "7",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "name": "cn.campus.resource.platform.ExternalAuditApiTest",
+    "tests": "5",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "name": "cn.campus.resource.platform.InternalCatalogTest",
+    "tests": "3",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "name": "cn.campus.resource.platform.MaintenanceStaffApiTest",
+    "tests": "3",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "name": "cn.campus.resource.platform.ManagementApiTest",
+    "tests": "7",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "name": "cn.campus.resource.platform.NonLocalDatabaseTest",
+    "tests": "1",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "name": "cn.campus.resource.platform.NotificationApiTest",
+    "tests": "6",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "name": "cn.campus.resource.platform.RuntimeEndpointsTest",
+    "tests": "7",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "name": "cn.campus.resource.platform.SelfScopeApiTest",
+    "tests": "5",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "name": "cn.campus.resource.reservation.AuditDeliveryTest",
+    "tests": "8",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "name": "cn.campus.resource.reservation.PlatformClientBoundaryTest",
+    "tests": "9",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "name": "cn.campus.resource.reservation.ReminderRecoveryTest",
+    "tests": "2",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "name": "cn.campus.resource.reservation.ReservationLifecycleTest",
+    "tests": "18",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "name": "cn.campus.resource.reservation.ReservationWorkflowTest",
+    "tests": "13",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "name": "cn.campus.resource.reservation.RoomBlockTest",
+    "tests": "9",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "name": "cn.campus.resource.reservation.RuntimeEndpointsTest",
+    "tests": "6",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "name": "cn.campus.resource.reservation.TimeRulesTest",
+    "tests": "4",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  }
+]

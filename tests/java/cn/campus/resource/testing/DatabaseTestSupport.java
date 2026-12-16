@@ -95,7 +95,7 @@ public final class DatabaseTestSupport {
             case "platform" -> 5;
             case "reservation" -> 4;
             case "classroom", "maintenance" -> 3;
-            default -> throw new IllegalArgumentException("Unknown schema: " + ownSchema);
+            default -> throw new IllegalArgumentException("Unexpected schema: " + ownSchema);
         };
         assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo(Integer.toString(version));
         assertThat(flyway.info().applied()).hasSize(version);

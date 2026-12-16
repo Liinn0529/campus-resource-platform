@@ -1,0 +1,102 @@
+{
+  "id": "m2-approval-sync",
+  "title": "No self-approval before and after locking",
+  "invariant": "INV-07",
+  "module": "services/classroom-service",
+  "file": "services/classroom-service/src/main/java/cn/campus/resource/classroom/ClassroomService.java",
+  "test_class": "ClassroomWorkflowTest",
+  "git_commit": "e9c65772883c7d26c2c124bbc5edff7a00ff2c40",
+  "build_revision": "e9c65772883c7d26c2c124bbc5edff7a00ff2c40-dirty",
+  "unit_only": false,
+  "m2_first_only": false,
+  "database": "local-postgres",
+  "started_utc": "2026-12-15T10:02:57.814329+00:00",
+  "status": "KILLED",
+  "stages": {
+    "upstream": {
+      "command": [
+        "mvn",
+        "-B",
+        "-ntp",
+        "-pl",
+        "services/platform-service,services/reservation-service",
+        "package",
+        "-DskipTests",
+        "-DgitCommit=e9c65772883c7d26c2c124bbc5edff7a00ff2c40-dirty"
+      ],
+      "exit_code": 0
+    },
+    "baseline": {
+      "command": [
+        "mvn",
+        "-B",
+        "-ntp",
+        "-pl",
+        "services/classroom-service",
+        "test",
+        "-Dtest=ClassroomWorkflowTest",
+        "-DfailIfNoTests=true",
+        "-DgitCommit=e9c65772883c7d26c2c124bbc5edff7a00ff2c40-dirty"
+      ],
+      "exit_code": 0,
+      "failures": [],
+      "tests": 14
+    },
+    "mutant": {
+      "command": [
+        "mvn",
+        "-B",
+        "-ntp",
+        "-pl",
+        "services/classroom-service",
+        "test",
+        "-Dtest=ClassroomWorkflowTest",
+        "-DfailIfNoTests=true",
+        "-DgitCommit=e9c65772883c7d26c2c124bbc5edff7a00ff2c40-dirty"
+      ],
+      "exit_code": 1,
+      "failures": [
+        {
+          "test": "ClassroomWorkflowTest.forbidsOwnApprovalAndTheSameHumanCompletingBothStagesEvenWithBothRoles",
+          "type": "org.opentest4j.AssertionFailedError",
+          "line": 144,
+          "difference": "403->200"
+        }
+      ],
+      "tests": 14
+    },
+    "restored": {
+      "command": [
+        "mvn",
+        "-B",
+        "-ntp",
+        "-pl",
+        "services/classroom-service",
+        "test",
+        "-Dtest=ClassroomWorkflowTest",
+        "-DfailIfNoTests=true",
+        "-DgitCommit=e9c65772883c7d26c2c124bbc5edff7a00ff2c40-dirty"
+      ],
+      "exit_code": 0,
+      "failures": [],
+      "tests": 14
+    }
+  },
+  "maven_exit_code": 1,
+  "revision_check": "caller-supplied archive SHA",
+  "edits": [
+    {
+      "line": 101,
+      "before": "if (actor.id() == previous.applicantId() || !canReview(actor, previous.roomId())",
+      "after": "if (!canReview(actor, previous.roomId())"
+    },
+    {
+      "line": 348,
+      "before": "if (row.applicantId() == actor.id() || !canReview(actor, row.roomId())",
+      "after": "if (!canReview(actor, row.roomId())"
+    }
+  ],
+  "sha256": "e7deacc018a9e448469833286ddae33b62318b2e3312195daa438466abd86766",
+  "restored": true,
+  "finished_utc": "2026-12-15T10:06:27.315612+00:00"
+}
