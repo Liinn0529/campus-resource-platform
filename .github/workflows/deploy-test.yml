@@ -1,0 +1,36 @@
+name: Deploy approved images
+"on":
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: ${{ github.ref_type == 'tag' && '部署到生产环境' || '部署到测试环境' }}
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: campus-${{ github.ref_type }}
+      cancel-in-progress: false
+    environment: ${{ github.ref_type == 'tag' && 'production' || 'staging' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Transfer release bundle and verify deployment
+        env:
+          DEPLOY_ENV: ${{ github.ref_type == 'tag' && 'production' || 'staging' }}
+          RELEASE_TAG: ${{ inputs.tag }}
+          IMAGE_PREFIX: ${{ vars.SWR_REGISTRY }}/${{ vars.SWR_NAMESPACE }}/campus-resource
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+          PUBLIC_URL: ${{ secrets.PUBLIC_URL }}
+        run: bash deploy/huawei/ship.sh

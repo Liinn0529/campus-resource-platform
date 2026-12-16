@@ -1,0 +1,90 @@
+{
+  "id": "d-audit",
+  "title": "Audit action allowlist",
+  "invariant": "INV-11",
+  "module": "services/platform-service",
+  "file": "services/platform-service/src/main/java/cn/campus/resource/platform/AuditController.java",
+  "test_class": "ExternalAuditApiTest",
+  "git_commit": "54addbf3c0e47f2213fa7227642c27fbe1cb474a",
+  "build_revision": "54addbf3c0e47f2213fa7227642c27fbe1cb474a-dirty",
+  "unit_only": false,
+  "m2_first_only": false,
+  "database": "local-postgres",
+  "started_utc": "2026-12-15T10:04:31.717126+00:00",
+  "status": "KILLED",
+  "stages": {
+    "baseline": {
+      "command": [
+        "mvn",
+        "-B",
+        "-ntp",
+        "-pl",
+        "services/platform-service",
+        "test",
+        "-Dtest=ExternalAuditApiTest",
+        "-DfailIfNoTests=true",
+        "-DgitCommit=54addbf3c0e47f2213fa7227642c27fbe1cb474a-dirty"
+      ],
+      "exit_code": 0,
+      "failures": [],
+      "tests": 5
+    },
+    "mutant": {
+      "command": [
+        "mvn",
+        "-B",
+        "-ntp",
+        "-pl",
+        "services/platform-service",
+        "test",
+        "-Dtest=ExternalAuditApiTest",
+        "-DfailIfNoTests=true",
+        "-DgitCommit=54addbf3c0e47f2213fa7227642c27fbe1cb474a-dirty"
+      ],
+      "exit_code": 1,
+      "failures": [
+        {
+          "test": "ExternalAuditApiTest.auditReceiverRequiresCredentialToMatchModuleAndEnforcesActionAndEntityAllowlist",
+          "type": "org.opentest4j.AssertionFailedError",
+          "line": 114,
+          "difference": "422->201"
+        },
+        {
+          "test": "ExternalAuditApiTest.completionReleaseAndRecoveryEventsReplayOnlyForTheirOwnModules",
+          "type": "org.opentest4j.AssertionFailedError",
+          "line": 183,
+          "difference": "422->201"
+        }
+      ],
+      "tests": 5
+    },
+    "restored": {
+      "command": [
+        "mvn",
+        "-B",
+        "-ntp",
+        "-pl",
+        "services/platform-service",
+        "test",
+        "-Dtest=ExternalAuditApiTest",
+        "-DfailIfNoTests=true",
+        "-DgitCommit=54addbf3c0e47f2213fa7227642c27fbe1cb474a-dirty"
+      ],
+      "exit_code": 0,
+      "failures": [],
+      "tests": 5
+    }
+  },
+  "maven_exit_code": 1,
+  "revision_check": "caller-supplied archive SHA",
+  "edits": [
+    {
+      "line": 75,
+      "before": "|| !ALLOWED_ACTIONS.get(input.sourceModule()).contains(input.action())) {",
+      "after": "|| false) {"
+    }
+  ],
+  "sha256": "d8dffbb30e6ee03bb0b0b38f60cb6ec65f6b2c4b170d0979fb955ceb5e22c38d",
+  "restored": true,
+  "finished_utc": "2026-12-15T10:06:06.174525+00:00"
+}

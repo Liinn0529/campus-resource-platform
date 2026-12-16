@@ -1,0 +1,52 @@
+spring:
+  application:
+    name: platform-service
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 5
+      connection-timeout: 5000
+  flyway:
+    url: ${spring.datasource.url}
+    user: ${FLYWAY_USERNAME}
+    password: ${FLYWAY_PASSWORD}
+    default-schema: platform
+    schemas: [platform]
+    create-schemas: false
+    clean-disabled: true
+    validate-migration-naming: true
+mybatis:
+  configuration:
+    map-underscore-to-camel-case: true
+campus:
+  jwt:
+    secret: ${PLATFORM_JWT_SECRET}
+    issuer: https://campus-resource.local/platform
+    audience: campus-web
+    ttl: PT15M
+  business-zone: ${CAMPUS_BUSINESS_ZONE}
+  cors:
+    origins: ${CAMPUS_CORS_ORIGINS:http://127.0.0.1:18080,http://localhost:18080,http://127.0.0.1:5173,http://localhost:5173}
+  internal:
+    reservation-token: ${PLATFORM_RESERVATION_TOKEN}
+    classroom-token: ${PLATFORM_CLASSROOM_TOKEN}
+    maintenance-token: ${PLATFORM_MAINTENANCE_TOKEN}
+server:
+  port: 8080
+  shutdown: graceful
+  error:
+    include-message: never
+    include-stacktrace: never
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+  info:
+    defaults:
+      enabled: false

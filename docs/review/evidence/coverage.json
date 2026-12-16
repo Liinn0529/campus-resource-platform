@@ -1,0 +1,42 @@
+{
+  "classroom-service": {
+    "BRANCH": {
+      "covered": 347,
+      "total": 502
+    },
+    "LINE": {
+      "covered": 523,
+      "total": 571
+    }
+  },
+  "maintenance-service": {
+    "BRANCH": {
+      "covered": 244,
+      "total": 376
+    },
+    "LINE": {
+      "covered": 403,
+      "total": 451
+    }
+  },
+  "platform-service": {
+    "BRANCH": {
+      "covered": 247,
+      "total": 336
+    },
+    "LINE": {
+      "covered": 638,
+      "total": 691
+    }
+  },
+  "reservation-service": {
+    "BRANCH": {
+      "covered": 390,
+      "total": 528
+    },
+    "LINE": {
+      "covered": 653,
+      "total": 705
+    }
+  }
+}

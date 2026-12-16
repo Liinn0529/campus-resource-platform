@@ -1,0 +1,97 @@
+{
+  "id": "m3-maintenance-sync",
+  "title": "No self-assignment of a maintenance ticket",
+  "invariant": "INV-08",
+  "module": "services/maintenance-service",
+  "file": "services/maintenance-service/src/main/java/cn/campus/resource/maintenance/MaintenanceService.java",
+  "test_class": "MaintenanceWorkflowTest",
+  "git_commit": "e9c65772883c7d26c2c124bbc5edff7a00ff2c40",
+  "build_revision": "e9c65772883c7d26c2c124bbc5edff7a00ff2c40-dirty",
+  "unit_only": false,
+  "m2_first_only": false,
+  "database": "local-postgres",
+  "started_utc": "2026-12-15T10:06:06.303988+00:00",
+  "status": "KILLED",
+  "stages": {
+    "upstream": {
+      "command": [
+        "mvn",
+        "-B",
+        "-ntp",
+        "-pl",
+        "services/platform-service,services/reservation-service",
+        "package",
+        "-DskipTests",
+        "-DgitCommit=e9c65772883c7d26c2c124bbc5edff7a00ff2c40-dirty"
+      ],
+      "exit_code": 0
+    },
+    "baseline": {
+      "command": [
+        "mvn",
+        "-B",
+        "-ntp",
+        "-pl",
+        "services/maintenance-service",
+        "test",
+        "-Dtest=MaintenanceWorkflowTest",
+        "-DfailIfNoTests=true",
+        "-DgitCommit=e9c65772883c7d26c2c124bbc5edff7a00ff2c40-dirty"
+      ],
+      "exit_code": 0,
+      "failures": [],
+      "tests": 11
+    },
+    "mutant": {
+      "command": [
+        "mvn",
+        "-B",
+        "-ntp",
+        "-pl",
+        "services/maintenance-service",
+        "test",
+        "-Dtest=MaintenanceWorkflowTest",
+        "-DfailIfNoTests=true",
+        "-DgitCommit=e9c65772883c7d26c2c124bbc5edff7a00ff2c40-dirty"
+      ],
+      "exit_code": 1,
+      "failures": [
+        {
+          "test": "MaintenanceWorkflowTest.eligibleReporterCannotBeAssignedToTheirOwnTicket",
+          "type": "org.opentest4j.AssertionFailedError",
+          "line": 67,
+          "difference": "403->409"
+        }
+      ],
+      "tests": 11
+    },
+    "restored": {
+      "command": [
+        "mvn",
+        "-B",
+        "-ntp",
+        "-pl",
+        "services/maintenance-service",
+        "test",
+        "-Dtest=MaintenanceWorkflowTest",
+        "-DfailIfNoTests=true",
+        "-DgitCommit=e9c65772883c7d26c2c124bbc5edff7a00ff2c40-dirty"
+      ],
+      "exit_code": 0,
+      "failures": [],
+      "tests": 11
+    }
+  },
+  "maven_exit_code": 1,
+  "revision_check": "caller-supplied archive SHA",
+  "edits": [
+    {
+      "line": 82,
+      "before": "if (row.reporterId()==assignee) { throw forbidden(); }",
+      "after": "if (false) { throw forbidden(); }"
+    }
+  ],
+  "sha256": "174d4929535c221ab75254351a2b974416ab2a98ece8e6715eeaa78acc6a2c49",
+  "restored": true,
+  "finished_utc": "2026-12-15T10:08:42.479350+00:00"
+}
