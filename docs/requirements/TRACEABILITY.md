@@ -1,5 +1,10 @@
 # 需求追踪矩阵（Phase 0–7 + 成员一/二/三主干集成基线）
 
+## 2026-12-16 集成复验
+
+以 main 的 0a30da3 为证据，仅更新 REQ-M2-010 与 REQ-M3-012。四模块 DONE 36/47（76.6%），全表 68/186（36.6%）。下方阶段记录按当时状态保留。云端和多机测试不在本次 CI 证据范围。
+
+
 本主干已整合 Phase 0–7 历史基线以及成员一（M1 占用与审计投递）、成员二（D 审计白名单/人员目录与统一 20 路由前端）、成员三（M2 释放/恢复、M3 恢复与 6 工作流页面）的交付代码。以下历史 Phase 7 与各分项验证记录如实保留；跨模块全量回归、成员四独立 E2E/变异测试、成员五 CI/CD 与云部署在真实执行并留证前均保持 PARTIAL/TODO。
 
 来源与需求正文见 [REQUIREMENTS.md](REQUIREMENTS.md)，原文见 [CODEX_EXECUTION_PROMPT.md](CODEX_EXECUTION_PROMPT.md)。每个需求 ID 对应一行；保留原文要求的 `ID | Requirement | Module | API/Page | Test | Status` 六列，并增加 Source、Phase。
@@ -124,7 +129,7 @@ OQ-01..15全部保留。Phase 5对签到窗口、NO_SHOW、站内入箱/恢复�
 | REQ-M2-007 | 占用同步失败保持明确中间态并按有限重试策略处理，最终失败标记 SYNC_FAILED，不默认审批成功。 | M2/M1 | ClassroomService.syncDue | 3总尝试、30/60退避、4xx终止、lease恢复/耗尽/迟到令牌；真实M1拒绝不假成功 | DONE | §十 | 6/8 |
 | REQ-M2-008 | 需要释放教室时调用 M1 释放契约，禁止直接删除 M1 记录；取消与正常到期释放规则待确认。 | M2/M1 | post-sync cancel guard; Phase8 release | 成员三已实现批准后取消/到期DELETE、持久释放/恢复及PG测试；政策和真实M1复验待一/四审核 | PARTIAL | §五.3、九 | 6/8 |
 | REQ-M2-009 | 单元测试可以 mock M1，生产代码必须使用真实 HTTP client；单测 mock 不能当作跨模块集成证据。 | M2 | OccupancyClient; SynchronizationBoundaryTest | 生产真实HTTP独立凭据/禁重定向，明确夹具只测回执边界，不充当Phase8成功 | DONE | Phase 6 | 6 |
-| REQ-M2-010 | 真实验收：M2 审批成功 → HTTP M1 → 教室全部座位不可预约。 | M2/M1/Web | 审批页面 / availability | 计划，未执行：跨服务集成与 Playwright E2E | TODO | Phase 8 | 8 |
+| REQ-M2-010 | 真实验收：M2 审批成功 → HTTP M1 → 教室全部座位不可预约。 | M2/M1/Web | 审批页面 / availability | 两级审批确认后，A 教室两座均不可选，直接预约返回 409。B 维修释放后 A 仍不可约。[主干浏览器与数据库验收](https://github.com/Liinn0529/campus-resource-platform/actions/runs/49736174045/job/153213665426) | DONE | Phase 8 | 8 |
 
 ## M3 物业报修工单
 
@@ -141,7 +146,7 @@ OQ-01..15全部保留。Phase 5对签到窗口、NO_SHOW、站内入箱/恢复�
 | REQ-M3-009 | 使用 due_at 定时扫描超时，写 escalation event 并在 UI 标记，不能仅改变展示而无事件。 | M3 | scanEscalations; escalated | 六页面显示真实escalated/dueAt/repairCycle；PG测试保留返修占用并清新周期标记；实际Web复验待成员四 | PARTIAL | §十四; Phase 7 | 7 |
 | REQ-M3-010 | 状态完整保留 REPORTED、ASSIGNED、BLOCKING_ROOM、IN_PROGRESS、WAITING_ACCEPTANCE、COMPLETED、CANCELLED、SYNC_FAILED。 | M3 | M3 V2状态约束 | 完整八状态、显式BLOCK/RELEASE、状态守卫和事件测试通过；实际集成另见M3-003/005/012 | DONE | §十四 | 7 |
 | REQ-M3-011 | 网络错误和 5xx 允许有限重试，4xx 不重试；超出次数进入 SYNC_FAILED。 | M3/M1 | syncDue; OccupancyClient | 三总尝试/30、60退避、4xx/坏回执终止、lease恢复及耗尽无第四次通过；真实403不重试 | DONE | §十 | 7/8 |
-| REQ-M3-012 | 真实验收：报修 → 开始维修 → HTTP M1 → 房间座位下架 → 验收完成 → M1 恢复。 | M3/M1/Web | 工单/座位页面 | 计划，未执行：跨服务集成与 Playwright E2E | TODO | Phase 8 | 8 |
+| REQ-M3-012 | 真实验收：报修 → 开始维修 → HTTP M1 → 房间座位下架 → 验收完成 → M1 恢复。 | M3/M1/Web | 工单/座位页面 | B 教室开修后封房，拒收返工仍占用，验收完成后恢复，学生成功预约。[主干浏览器与数据库验收](https://github.com/Liinn0529/campus-resource-platform/actions/runs/49736174045/job/153213665426) | DONE | Phase 8 | 8 |
 
 ## HTTP 契约与同步语义
 
