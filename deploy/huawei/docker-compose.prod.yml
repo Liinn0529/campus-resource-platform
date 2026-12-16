@@ -1,0 +1,120 @@
+x-backend: &backend
+  restart: unless-stopped
+  networks: [backend]
+  volumes:
+    - ${CERT_DIR:?}/ca.crt:/certs/ca.crt:ro
+  mem_limit: 512m
+  security_opt: [no-new-privileges:true]
+  cap_drop: [ALL]
+
+services:
+  platform-service:
+    <<: *backend
+    environment:
+      CAMPUS_CORS_ORIGINS: ${PUBLIC_URL:?}
+      SPRING_PROFILES_ACTIVE: cloud
+      DB_URL: jdbc:postgresql://${RDS_HOST:?}:5432/${RDS_DATABASE:?}?sslmode=verify-full&sslrootcert=/certs/ca.crt&currentSchema=platform
+      DB_USERNAME: platform_app
+      DB_PASSWORD: ${PLATFORM_DB_PASSWORD:?Required}
+      FLYWAY_USERNAME: platform_migrator
+      FLYWAY_PASSWORD: ${PLATFORM_FLYWAY_PASSWORD:?Required}
+      PLATFORM_JWT_SECRET: ${PLATFORM_JWT_SECRET:?Required}
+      PLATFORM_RESERVATION_TOKEN: ${PLATFORM_RESERVATION_TOKEN:?Required}
+      PLATFORM_CLASSROOM_TOKEN: ${PLATFORM_CLASSROOM_TOKEN:?Required}
+      PLATFORM_MAINTENANCE_TOKEN: ${PLATFORM_MAINTENANCE_TOKEN:?Required}
+      CAMPUS_BUSINESS_ZONE: ${CAMPUS_BUSINESS_ZONE:?Required}
+    image: ${IMAGE_PREFIX:?}-platform-service:${RELEASE_TAG:?}
+  reservation-service:
+    <<: *backend
+    depends_on:
+      platform-service: {condition: service_healthy}
+    environment:
+      CAMPUS_CORS_ORIGINS: ${PUBLIC_URL:?}
+      SPRING_PROFILES_ACTIVE: cloud
+      DB_URL: jdbc:postgresql://${RDS_HOST:?}:5432/${RDS_DATABASE:?}?sslmode=verify-full&sslrootcert=/certs/ca.crt&currentSchema=reservation
+      DB_USERNAME: reservation_app
+      DB_PASSWORD: ${RESERVATION_DB_PASSWORD:?Required}
+      FLYWAY_USERNAME: reservation_migrator
+      FLYWAY_PASSWORD: ${RESERVATION_FLYWAY_PASSWORD:?Required}
+      PLATFORM_BASE_URL: http://platform-service:8080
+      PLATFORM_RESERVATION_TOKEN: ${PLATFORM_RESERVATION_TOKEN:?Required}
+      M1_CLASSROOM_TOKEN: ${M1_CLASSROOM_TOKEN:?Required}
+      M1_MAINTENANCE_TOKEN: ${M1_MAINTENANCE_TOKEN:?Required}
+      M1_AUDIT_DISPATCH_ENABLED: ${M1_AUDIT_DISPATCH_ENABLED:-false}
+      CAMPUS_BUSINESS_ZONE: ${CAMPUS_BUSINESS_ZONE:?Required}
+    image: ${IMAGE_PREFIX:?}-reservation-service:${RELEASE_TAG:?}
+  classroom-service:
+    <<: *backend
+    depends_on:
+      platform-service: {condition: service_healthy}
+      reservation-service: {condition: service_healthy}
+    environment:
+      CAMPUS_CORS_ORIGINS: ${PUBLIC_URL:?}
+      SPRING_PROFILES_ACTIVE: cloud
+      DB_URL: jdbc:postgresql://${RDS_HOST:?}:5432/${RDS_DATABASE:?}?sslmode=verify-full&sslrootcert=/certs/ca.crt&currentSchema=classroom
+      DB_USERNAME: classroom_app
+      DB_PASSWORD: ${CLASSROOM_DB_PASSWORD:?Required}
+      FLYWAY_USERNAME: classroom_migrator
+      FLYWAY_PASSWORD: ${CLASSROOM_FLYWAY_PASSWORD:?Required}
+      PLATFORM_BASE_URL: http://platform-service:8080
+      PLATFORM_CLASSROOM_TOKEN: ${PLATFORM_CLASSROOM_TOKEN:?Required}
+      M1_BASE_URL: http://reservation-service:8080
+      M1_CLASSROOM_TOKEN: ${M1_CLASSROOM_TOKEN:?Required}
+    image: ${IMAGE_PREFIX:?}-classroom-service:${RELEASE_TAG:?}
+  maintenance-service:
+    <<: *backend
+    depends_on:
+      platform-service: {condition: service_healthy}
+      reservation-service: {condition: service_healthy}
+    environment:
+      CAMPUS_CORS_ORIGINS: ${PUBLIC_URL:?}
+      SPRING_PROFILES_ACTIVE: cloud
+      DB_URL: jdbc:postgresql://${RDS_HOST:?}:5432/${RDS_DATABASE:?}?sslmode=verify-full&sslrootcert=/certs/ca.crt&currentSchema=maintenance
+      DB_USERNAME: maintenance_app
+      DB_PASSWORD: ${MAINTENANCE_DB_PASSWORD:?Required}
+      FLYWAY_USERNAME: maintenance_migrator
+      FLYWAY_PASSWORD: ${MAINTENANCE_FLYWAY_PASSWORD:?Required}
+      PLATFORM_BASE_URL: http://platform-service:8080
+      PLATFORM_MAINTENANCE_TOKEN: ${PLATFORM_MAINTENANCE_TOKEN:?Required}
+      M1_BASE_URL: http://reservation-service:8080
+      M1_MAINTENANCE_TOKEN: ${M1_MAINTENANCE_TOKEN:?Required}
+    image: ${IMAGE_PREFIX:?}-maintenance-service:${RELEASE_TAG:?}
+
+  web:
+    image: ${IMAGE_PREFIX:?}-web:${RELEASE_TAG:?}
+    restart: unless-stopped
+    networks: [edge]
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+
+  nginx:
+    image: nginx:stable-alpine
+    user: nginx
+    entrypoint: [nginx, -g, "daemon off;"]
+    restart: unless-stopped
+    ports:
+      - "443:8443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ${CERT_DIR:?}/fullchain.pem:/certs/fullchain.pem:ro
+      - ${CERT_DIR:?}/privkey.pem:/certs/privkey.pem:ro
+    networks: [edge, backend]
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    depends_on:
+      platform-service: {condition: service_healthy}
+      reservation-service: {condition: service_healthy}
+      classroom-service: {condition: service_healthy}
+      maintenance-service: {condition: service_healthy}
+      web: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, wget, -Y, "off", -q, -O, /dev/null, "http://127.0.0.1:8080/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 10s
+
+networks:
+  backend:
+    driver: bridge
+  edge:

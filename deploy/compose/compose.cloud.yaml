@@ -1,0 +1,19 @@
+services:
+  platform-service:
+    image: ${IMAGE_PREFIX:?}-platform-service:${IMAGE_TAG:?}
+    environment:
+      CAMPUS_CORS_ORIGINS: ${CAMPUS_CORS_ORIGINS:?}
+  reservation-service:
+    image: ${IMAGE_PREFIX:?}-reservation-service:${IMAGE_TAG:?}
+    environment:
+      CAMPUS_CORS_ORIGINS: ${CAMPUS_CORS_ORIGINS:?}
+  classroom-service:
+    image: ${IMAGE_PREFIX:?}-classroom-service:${IMAGE_TAG:?}
+    environment:
+      CAMPUS_CORS_ORIGINS: ${CAMPUS_CORS_ORIGINS:?}
+  maintenance-service:
+    image: ${IMAGE_PREFIX:?}-maintenance-service:${IMAGE_TAG:?}
+    environment:
+      CAMPUS_CORS_ORIGINS: ${CAMPUS_CORS_ORIGINS:?}
+  web:
+    image: ${IMAGE_PREFIX:?}-web:${IMAGE_TAG:?}

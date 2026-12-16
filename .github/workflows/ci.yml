@@ -1,0 +1,234 @@
+name: ci.yml
+
+"on":
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+  push:
+    branches: [main]
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: 构建与测试
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: pnpm/action-setup@v4
+      - name: Validate scripts and deployment checks
+        run: |
+          for f in deploy/huawei/*.sh scripts/{deploy-remote,rollback}.sh; do bash -n "$f"; done
+          python3 deploy/huawei/test_release.py
+          bash deploy/huawei/test_rollback.sh
+      - name: Backend lint and test four services with Testcontainers
+        run: |
+          BUILD_TIME=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          mvn -B -ntp clean verify -Dmaven.compiler.showWarnings=true -Dmaven.compiler.failOnWarning=true \
+            -DgitCommit="${{ github.sha }}" \
+            -DbuildTime="${BUILD_TIME}"
+      - name: Frontend install, test & production build
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm test
+          pnpm build
+      - name: Build images and exercise integrated stack
+        run: |
+          ./scripts/init-env.sh
+          export IMAGE_PREFIX=campus IMAGE_TAG="$GITHUB_SHA" CAMPUS_CORS_ORIGINS=http://127.0.0.1:18080
+          bash deploy/huawei/images.sh
+          docker compose -f compose.yaml -f deploy/compose/compose.cloud.yaml up -d --no-build --wait --wait-timeout 300
+          python3 scripts/check-database.py --phase7
+          python3 scripts/smoke-integrated.py --base-url "$CAMPUS_CORS_ORIGINS" --expected-commit "$GITHUB_SHA"
+      - name: Upload built JARs, Surefire & JaCoCo reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-artifacts
+          if-no-files-found: error
+          retention-days: 7
+          path: |
+            services/*/target/*-0.1.0-SNAPSHOT.jar
+            services/*/target/surefire-reports/
+            services/*/target/site/jacoco/jacoco.xml
+            apps/web/dist/
+
+  commit-lint:
+    name: 提交规范检查
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check Conventional Commits on PR commits
+        run: |
+          python3 - <<'PY'
+          import os, re, subprocess, sys
+          base = "${{ github.event.pull_request.base.sha }}"
+          head = "${{ github.event.pull_request.head.sha }}"
+          commits = subprocess.check_output(
+              ["git", "log", "--format=%H %s", f"{base}..{head}"], text=True
+          ).splitlines()
+          pat = re.compile(r"^(feat|fix|docs|test|chore|refactor|ci|build)(\([a-z0-9_-]+\))?: .+")
+          bad = [c for c in commits if not pat.match(c.split(" ", 1)[1])]
+          if bad:
+              print("Commit message must match `type(scope): summary`:", bad, file=sys.stderr)
+              sys.exit(1)
+          print(f"[OK] Checked {len(commits)} commits.")
+          PY
+      - name: Verify no secret files committed
+        run: |
+          if git ls-files | grep -E '((^|/)\.env$|\.pem$|\.key$|id_rsa)'; then
+            echo "Forbidden secret file tracked in git!" >&2
+            exit 1
+          fi
+
+  contract-check:
+    name: 契约检查
+    needs: [build-and-test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install --quiet openapi-spec-validator
+      - run: python3 scripts/check-contracts.py
+
+  static-check:
+    name: 静态检查
+    needs: [build-and-test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: pnpm/action-setup@v4
+      - run: git -c core.whitespace=trailing-space diff --check "$(git hash-object -t tree /dev/null)" HEAD
+      - run: |
+          pnpm install --frozen-lockfile
+          pnpm lint
+          pnpm typecheck
+      - run: python3 deploy/huawei/gate.py scan
+
+  mutation:
+    name: "Matrix: mutation"
+    needs: [build-and-test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - d-rbac
+          - d-audit
+          - m1-time-rules
+          - m1-room-lock
+          - m1-lifecycle
+          - m2-approval-sync
+          - m3-maintenance-sync
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - uses: actions/download-artifact@v4
+        with:
+          name: build-artifacts
+          path: .
+      - run: mkdir -p mutation-reports
+      - name: Execute guard mutant (${{ matrix.target }})
+        run: |
+          python3 scripts/run-mutation-matrix.py \
+            --target "${{ matrix.target }}" \
+            --git-commit "${{ github.sha }}" \
+            --output-json "mutation-reports/${{ matrix.target }}.json"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mutation-${{ matrix.target }}
+          retention-days: 7
+          path: mutation-reports/${{ matrix.target }}.json
+
+  quality-gate:
+    name: 质量门禁
+    needs: [build-and-test, commit-lint, contract-check, static-check, mutation]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require successful checks
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          python3 - <<'PY'
+          import json, os, sys
+          for job, state in json.loads(os.environ["RESULTS"]).items():
+              expected = "skipped" if job == "commit-lint" and os.environ["GITHUB_EVENT_NAME"] != "pull_request" else "success"
+              if state["result"] != expected:
+                  sys.exit(f"{job}: {state['result']}")
+          PY
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: build-artifacts
+          path: artifacts
+      - run: python3 deploy/huawei/gate.py coverage
+
+  publish:
+    name: 发布五个 SWR 镜像
+    needs: quality-gate
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: version
+        run: |
+          tag=$GITHUB_SHA
+          if [[ $GITHUB_REF_TYPE == tag ]]; then
+            [[ $GITHUB_REF_NAME =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+            git merge-base --is-ancestor HEAD origin/main
+            tag=$GITHUB_REF_NAME
+          else
+            test "$(git rev-parse origin/main)" = "$GITHUB_SHA"
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+      - uses: docker/login-action@v3
+        with:
+          registry: ${{ vars.SWR_REGISTRY }}
+          username: ${{ secrets.SWR_USERNAME }}
+          password: ${{ secrets.SWR_PASSWORD }}
+      - name: Publish SHA or release tag
+        env:
+          IMAGE_PREFIX: ${{ vars.SWR_REGISTRY }}/${{ vars.SWR_NAMESPACE }}/campus-resource
+          RELEASE_TAG: ${{ steps.version.outputs.tag }}
+        run: bash deploy/huawei/images.sh push
+
+  deploy:
+    needs: publish
+    uses: ./.github/workflows/deploy-test.yml
+    with:
+      tag: ${{ needs.publish.outputs.tag }}
