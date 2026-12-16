@@ -51,7 +51,9 @@ def check(base, revision):
     for path in ("/", "/login", "/student/rooms", "/approvals", "/maintenance", "/admin/audit"):
         if b'<div id="app">' not in get(path):
             raise RuntimeError(f"{path}: missing SPA shell")
-    print("PASS gateway, service revisions, protected paths and SPA shell")
+    if f'name="campus-revision" content="{revision}"'.encode() not in get("/"):
+        raise RuntimeError("Web: unexpected or absent Git SHA")
+    print("PASS gateway, Web + four service revisions, protected paths and SPA shell")
 
 
 if __name__ == "__main__":

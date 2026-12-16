@@ -27,6 +27,7 @@ class Fixture(BaseHTTPRequestHandler):
     def do_GET(self):
         status = 200
         body = b'<div id="app"></div>'
+        body += f'<meta name="campus-revision" content="{SHA}" />'.encode()
         if self.path == "/healthz":
             body = b"ok\n"
         elif self.path == "/api/v1/users":
@@ -67,6 +68,7 @@ class ReleaseChecks(unittest.TestCase):
                     ("/internal/v1/audit-events", 200, b""),
                     ("/api/v1/users", 200, b""),
                     ("/actuator/info", 302, b""),
+                    ("/", 200, b'<div id="app"></div><meta name="campus-revision" content="old" />'),
                     ("/login", 200, b"not the app"),
                 ]:
                     with self.subTest(path=path):

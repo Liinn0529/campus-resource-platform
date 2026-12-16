@@ -8,8 +8,8 @@ trap 'rm -rf -- "$DEPLOY_ROOT"' EXIT
 mkdir -p "$DEPLOY_ROOT/staging"
 printf 'PUBLIC_URL=https://example.invalid\n' >"$DEPLOY_ROOT/staging/.env"
 chmod 600 "$DEPLOY_ROOT/staging/.env"
-# Git for Windows lacks Linux file modes and flock. Only stub those in this fixture.
-if [[ $OSTYPE == msys* ]]; then
+# The macOS and Git Bash fixtures lack Linux file modes and flock. Only stub those in this fixture.
+if [[ $OSTYPE == msys* || $OSTYPE == darwin* ]]; then
     stat() { echo 600; }
     flock() { :; }
     export -f stat flock

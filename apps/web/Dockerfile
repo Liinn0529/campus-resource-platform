@@ -5,7 +5,8 @@ COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
 COPY apps/web/package.json apps/web/package.json
 RUN pnpm install --frozen-lockfile
 COPY apps/web apps/web
-RUN pnpm build
+ARG GIT_COMMIT
+RUN VITE_GIT_COMMIT="$GIT_COMMIT" pnpm build
 
 FROM nginx:stable-alpine
 COPY apps/web/nginx.conf /etc/nginx/nginx.conf

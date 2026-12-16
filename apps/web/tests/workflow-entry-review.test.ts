@@ -50,4 +50,3 @@ describe('workflow guards against shared Pinia session', () => {
   expect(workflowRoutes.find(route => route.path === '/maintenance/:id')?.beforeEnter).toBeUndefined()
  })
 })
-

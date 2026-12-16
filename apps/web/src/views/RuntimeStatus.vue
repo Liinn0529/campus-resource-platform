@@ -6,6 +6,8 @@ import 'element-plus/es/components/tag/style/css'
 import { useRuntimeStore } from '../stores/runtime'
 
 const runtime = useRuntimeStore()
+const revision = import.meta.env.VITE_GIT_COMMIT
+const stamped = /^[a-f0-9]{40}([a-f0-9]{24})?$/.test(revision ?? '')
 const labels = { pending: '正在检查', up: '运行正常', unavailable: '检查异常' }
 onMounted(() => runtime.refresh())
 
@@ -43,7 +45,16 @@ function displayTime(value: string) {
         检查基础服务是否在线，以及当前运行的构建版本。
       </p>
       <div class="scope-note">
-        核对部署版本时，请比较同一服务的完整 Git 提交号和构建时间。带有 -dirty 的版本包含未提交的改动。
+        <span v-if="!stamped">Web 缺少干净的提交号，无法确认同版。</span>
+        <template v-else>
+          <span style="overflow-wrap: anywhere">Web · {{ revision }}</span>
+          <br>
+          <strong v-if="runtime.refreshing || !runtime.checkedAt">正在比对版本…</strong>
+          <strong v-else-if="runtime.services.every(s => s.state === 'up' && s.info?.gitCommit === revision)">
+            Web 与四个服务同版，服务均在线。请再对照发布记录。
+          </strong>
+          <strong v-else>服务状态异常或版本不一致，请逐项核对下方信息。</strong>
+        </template>
       </div>
     </section>
 
