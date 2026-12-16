@@ -51,7 +51,7 @@ jobs:
           export IMAGE_PREFIX=campus IMAGE_TAG="$GITHUB_SHA" CAMPUS_CORS_ORIGINS=http://127.0.0.1:18080
           bash deploy/huawei/images.sh
           docker compose -f compose.yaml -f deploy/compose/compose.cloud.yaml up -d --no-build --wait --wait-timeout 300
-          python3 scripts/check-database.py --phase7
+          python3 scripts/check-database.py --integrated
           python3 scripts/smoke-integrated.py --base-url "$CAMPUS_CORS_ORIGINS" --expected-commit "$GITHUB_SHA"
       - name: Upload built JARs, Surefire & JaCoCo reports
         uses: actions/upload-artifact@v4
@@ -81,7 +81,7 @@ jobs:
           base = "${{ github.event.pull_request.base.sha }}"
           head = "${{ github.event.pull_request.head.sha }}"
           commits = subprocess.check_output(
-              ["git", "log", "--format=%H %s", f"{base}..{head}"], text=True
+              ["git", "log", "--no-merges", "--format=%H %s", f"{base}..{head}"], text=True
           ).splitlines()
           pat = re.compile(r"^(feat|fix|docs|test|chore|refactor|ci|build)(\([a-z0-9_-]+\))?: .+")
           bad = [c for c in commits if not pat.match(c.split(" ", 1)[1])]
@@ -108,7 +108,10 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install --quiet openapi-spec-validator
-      - run: python3 scripts/check-contracts.py
+      - run: |
+          python3 -B -m unittest discover -s tests/qa -p 'test_*.py'
+          python3 -B scripts/check-contracts.py
+          python3 -B tests/qa/test_contracts_actions.py
 
   static-check:
     name: 静态检查
@@ -166,6 +169,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: mutation-${{ matrix.target }}
+          if-no-files-found: error
           retention-days: 7
           path: mutation-reports/${{ matrix.target }}.json
 

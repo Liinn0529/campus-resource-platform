@@ -275,21 +275,19 @@ OQ-01..15全部保留。Phase 5对签到窗口、NO_SHOW、站内入箱/恢复�
 | REQ-PH-006 | 实现 submit、approval、approve、reject、cancel、timeout；单元测试可 mock M1，生产必须真实 HTTP client。 | M2 | M2六操作/真实D/M1客户端 | 130测试及首轮保留卷/真实两级审批验收通过，分项已上传；最终SHA重建结果另见仓库外交付报告 | DONE | Phase 6 | 6 |
 | REQ-PH-007 | 实现 report、assign、start、finish、accept、cancel、review、escalate，并满足 §十四 rejectAcceptance 要求。 | M3 | M3十操作/升级任务 | 153后端与首轮原卷升级/真实工单验收通过；实际M1联动、完整UI留Phase8/9 | DONE | Phase 7 | 7 |
 | REQ-PH-008 | 连接 M2→M1、M3→M1，删除生产 mock；以真实审批占用及维修下架/验收恢复 E2E 验收。 | M2/M3/M1 | RoomBlockController/Mapper；LifecycleService；M2/M3 Release & Recovery | M1 与 M2/M3 均已合入主干；需统一全量集成测试及非作者审核后关闭 | PARTIAL | Phase 8 | 8 |
-| REQ-PH-009 | 完成 student、approval、maintenance、admin 前端流程，主要业务无需 Postman。 | Web | apps/web | 成员三6路由实现及20路由核对清单已交付；完整公共入口和跨角色验收待与成员二整合及成员四复验 | PARTIAL | Phase 9 | 9 |
-| REQ-PH-010 | 建 Testcontainers、Playwright、cross-service integration、scripts/test-all.sh；实际执行脚本退出 0。 | 测试 | 测试体系 | 计划，未执行：全量测试实际通过 | TODO | Phase 10 | 10 |
-| REQ-PH-011 | 创建 .github/workflows/ci.yml；lint/test/build 失败均不能合并。 | CI | CI | 计划，未执行：失败门禁验收 | TODO | Phase 11 | 11 |
-| REQ-PH-012 | 创建 deploy-test.yml；main merge→build→push→deploy→migration→health→smoke test。 | CD | 测试环境部署 | 计划，未执行：真实自动部署验收 | TODO | Phase 12 | 12 |
-| REQ-PH-013 | 创建 deploy.sh、rollback.sh、RELEASE.md；验收 v0.1.0→v0.2.0→rollback v0.1.0。 | 运维 | 生产发布和回滚 | 计划，未执行：发布、批准、回滚与版本记录 | TODO | Phase 13 | 13 |
-| REQ-PH-014 | 部署 SWR、ECS、RDS PostgreSQL、Nginx、HTTPS，并完成公网、私网、镜像、CI/CD、健康和版本六项验收。 | 运维 | 华为云部署 | 计划，未执行：云端真实验收 | TODO | Phase 14 | 14 |
+| REQ-PH-009 | 完成 student、approval、maintenance、admin 前端流程，主要业务无需 Postman。 | Web | apps/web | 成员二14路由与成员三6路由已统一集成并纳入单元与跨模块E2E用例；待CI全量验证及非作者复验 | PARTIAL | Phase 9 | 9 |
+| REQ-PH-010 | 建 Testcontainers、Playwright、cross-service integration、scripts/test-all.sh；实际执行脚本退出 0。 | 测试 | 测试体系 | 成员四已交付 `check-contracts.py`、`run-mutation-matrix.py`、`check-database.py --integrated`、`integrated-cross-module.spec.ts` 与 `test-all.sh`；待统一分支Docker全量跑通 | PARTIAL | Phase 10 | 10 |
+| REQ-PH-011 | 创建 .github/workflows/ci.yml；lint/test/build 失败均不能合并。 | CI | CI | 成员五已交付完整 `ci.yml`（构建测试/提交规范/契约/静态/7项变异/质量门禁）；待合入 `main` 后实测红绿灯阻断 | PARTIAL | Phase 11 | 11 |
+| REQ-PH-012 | 创建 deploy-test.yml；main merge→build→push→deploy→migration→health→smoke test。 | CD | 测试环境部署 | 成员五已交付 `deploy-test.yml` 与 `smoke-integrated.py`；待配置Secrets与真实云测试机触发 | PARTIAL | Phase 12 | 12 |
+| REQ-PH-013 | 创建 deploy.sh、rollback.sh、RELEASE.md；验收 v0.1.0→v0.2.0→rollback v0.1.0。 | 运维 | 生产发布和回滚 | 成员五已交付 `deploy-remote.sh`、`rollback.sh`、`test_rollback.sh` 与 `docs/runbooks/release.md`；待真实ECS演练 | PARTIAL | Phase 13 | 13 |
+| REQ-PH-014 | 部署 SWR、ECS、RDS PostgreSQL、Nginx、HTTPS，并完成公网、私网、镜像、CI/CD、健康和版本六项验收。 | 运维 | 华为云部署 | 成员五已交付 `deploy/huawei/` 生产Compose与HTTPS网关配置；待实际云环境部署与六人多机核验 | PARTIAL | Phase 14 | 14 |
 | REQ-PH-015 | 前面全部完成后，可实现自然语言→intent→API tool→structured result；模糊需求追问、真实 API、无数据库直连。 | Optional | 自然语言 Agent | 计划，未执行：三项 Agent 验收 | TODO | Phase 15 | 15 可选 |
 
 ## 基线统计与更新规则
 
 - 需求总数：186。
-- 当前状态：DONE 66；TODO 72；PARTIAL 48；BLOCKED 0。
+- 当前状态：DONE 66；TODO 57；PARTIAL 63；BLOCKED 0（随 Phase 8–14 集成提交更新，真实 CI 与云部署验收前保持 PARTIAL）。
 - 分类计数：REQ-P0: 8, REQ-GOV: 12, REQ-ARCH: 12, REQ-DATA: 12, REQ-D: 8, REQ-M1: 17, REQ-M2: 10, REQ-M3: 12, REQ-API: 8, REQ-SEC: 12, REQ-ENG: 9, REQ-UI: 9, REQ-TEST: 12, REQ-OPS: 16, REQ-AGENT: 7, REQ-ETH: 7, REQ-PH: 15。
 - API/Page 和 Test 的计划内容须在对应阶段替换/补充为真实契约、代码/测试路径和执行证据；保留源要求与稳定 ID。
 - 标记 DONE 前，检查源 §三十九 DoD 和本阶段适用范围，更新实际验收记录；不得把计划测试名称、文档审阅或工具退出码冒充业务测试通过。
-- Phase 0–4保留为历史基线；当前仅Phase7获授权，完成后停止等待Phase8。未完成的正常COMPLETED、完整Web、真实M1封房/释放和CI/CD需求继续保留，不以模型/文档代替验收。
-
-本轮真实封房/释放依赖继续保留M2-006/008为PARTIAL、M2-010为TODO；不提前执行Phase8。阶段本地功能完成后才逐项晋升，GitHub CI仍未配置。
+- Phase 0–7 保留为历史基线；当前 `feature/integrate-phase7-m1-m2-m3` 已整合全部五位组员增量，待 CI/CD 实测与非作者签审。
