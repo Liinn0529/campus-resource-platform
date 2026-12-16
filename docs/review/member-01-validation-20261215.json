@@ -1,0 +1,81 @@
+{
+  "validated_on": "2026-12-15",
+  "branch": "feature/member-01-occupancy",
+  "base_commit": "6eeb4473e1e021d838702b5d1a416ba84591bc62",
+  "initial_build_metadata": "6eeb4473e1e021d838702b5d1a416ba84591bc62-dirty",
+  "environment": "Independent Linux SSH checkout; real Docker/PostgreSQL/HTTP; no local WSL",
+  "backend": {
+    "command": "sh scripts/test-backend.sh",
+    "exit_code": 0,
+    "tests": 175,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "modules": {
+      "platform": 51,
+      "reservation": 69,
+      "classroom": 29,
+      "maintenance": 26
+    }
+  },
+  "restored_guard_regression": {
+    "command": "sh scripts/test-backend.sh -pl services/reservation-service -Dtest=TimeRulesTest,RoomBlockTest,ReservationLifecycleTest,RuntimeEndpointsTest",
+    "exit_code": 0,
+    "tests": 37,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "mutations": [
+    {
+      "name": "m1-time-rules",
+      "command": [
+        "sh",
+        "scripts/test-backend.sh",
+        "-pl",
+        "services/reservation-service",
+        "-Dtest=TimeRulesTest"
+      ],
+      "exit_code": 1,
+      "killed": true,
+      "source_restored": true
+    },
+    {
+      "name": "m1-room-lock",
+      "command": [
+        "sh",
+        "scripts/test-backend.sh",
+        "-pl",
+        "services/reservation-service",
+        "-Dtest=RoomBlockTest#maintenanceOpenIntervalConflictsWithExistingBookingsAndRestoresAvailability"
+      ],
+      "exit_code": 1,
+      "killed": true,
+      "source_restored": true
+    },
+    {
+      "name": "m1-lifecycle",
+      "command": [
+        "sh",
+        "scripts/test-backend.sh",
+        "-pl",
+        "services/reservation-service",
+        "-Dtest=ReservationLifecycleTest#validatesTheActualDCodeForTheBookingsRoomAndRejectsWrongValuesWithoutWriting"
+      ],
+      "exit_code": 1,
+      "killed": true,
+      "source_restored": true
+    }
+  ],
+  "smoke": {
+    "command": "python3.12 scripts/smoke-member-01.py --url http://127.0.0.1:28181 --expected-commit 6eeb4473e1e021d838702b5d1a416ba84591bc62-dirty --restart",
+    "exit_code": 0,
+    "seven_containers_healthy": true,
+    "restart_persistence": true,
+    "precise_release": true
+  },
+  "demo_http_workflow_exit_code": 0,
+  "openapi_validator_exit_code": 0,
+  "ci_status": "Not verified; main integration pending",
+  "human_review": "Pending Member 3/4"
+}
