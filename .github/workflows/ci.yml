@@ -29,6 +29,11 @@ jobs:
         with:
           node-version: '24'
       - uses: pnpm/action-setup@v4
+      - name: Check delivery dependencies
+        run: |
+          python3 -m venv "$RUNNER_TEMP/delivery"
+          "$RUNNER_TEMP/delivery/bin/pip" install -q 'PyYAML>=6,<7'
+          "$RUNNER_TEMP/delivery/bin/python" deploy/huawei/test_delivery.py
       - name: Validate scripts and deployment checks
         run: |
           for f in deploy/huawei/*.sh scripts/{deploy-remote,rollback}.sh; do bash -n "$f"; done
