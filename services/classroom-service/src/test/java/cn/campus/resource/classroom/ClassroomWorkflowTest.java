@@ -132,8 +132,15 @@ class ClassroomWorkflowTest extends ClassroomApiTestSupport {
         assertThat(reservationJdbc().queryForObject("SELECT count(*) FROM reservation.seat_occupancy WHERE status='ACTIVE'", Integer.class)).isEqualTo(1);
         classroom.runOnce();
         assertThat(jdbc.queryForObject("SELECT sync_attempts FROM classroom.classroom_request WHERE id=?", Integer.class, id)).isEqualTo(1);
+        var cancelled = action(id, "cancel", login(STUDENT));
+        status(cancelled, HttpStatus.OK);
+        assertThat(data(cancelled)).containsEntry("status", "RELEASING");
+        assertThat(reservationJdbc().queryForObject("SELECT count(*) FROM reservation.seat_occupancy WHERE status='ACTIVE'", Integer.class)).isEqualTo(1);
+        classroom.runOnce();
+        assertThat(state(id)).isEqualTo("CANCELLED");
+        assertThat(reservationJdbc().queryForObject("SELECT count(*) FROM reservation.seat_occupancy WHERE status='ACTIVE'", Integer.class)).isZero();
+        assertThat(reservationJdbc().queryForObject("SELECT count(*) FROM reservation.seat_occupancy WHERE status='RELEASED'", Integer.class)).isEqualTo(1);
         status(action(id, "cancel", login(STUDENT)), HttpStatus.CONFLICT);
-        assertThat(state(id)).isEqualTo("APPROVED");
     }
 
     @Test

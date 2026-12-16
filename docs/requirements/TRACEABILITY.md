@@ -1,6 +1,6 @@
-# 需求追踪矩阵（成员一 Phase8 分项）
+# 需求追踪矩阵（Phase 0–7 + 成员一/二/三主干集成基线）
 
-本分支在Phase7历史基线上实现成员一分项。实现边界、待审政策和依赖见[成员一计划](../plans/member-01-phase8.md)，实际验证见[成员一记录](../review/member-01-validation.md)。以下Phase7总结保留为历史。成员一新增接口和完成/审计实现不等于M2取消到期释放、D审计接收、完整Web、CI或非作者审核已完成。
+本主干已整合 Phase 0–7 历史基线以及成员一（M1 占用与审计投递）、成员二（D 审计白名单/人员目录与统一 20 路由前端）、成员三（M2 释放/恢复、M3 恢复与 6 工作流页面）的交付代码。以下历史 Phase 7 与各分项验证记录如实保留；跨模块全量回归、成员四独立 E2E/变异测试、成员五 CI/CD 与云部署在真实执行并留证前均保持 PARTIAL/TODO。
 
 来源与需求正文见 [REQUIREMENTS.md](REQUIREMENTS.md)，原文见 [CODEX_EXECUTION_PROMPT.md](CODEX_EXECUTION_PROMPT.md)。每个需求 ID 对应一行；保留原文要求的 `ID | Requirement | Module | API/Page | Test | Status` 六列，并增加 Source、Phase。
 
