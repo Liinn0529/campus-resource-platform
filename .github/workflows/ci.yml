@@ -76,7 +76,6 @@ jobs:
 
   commit-lint:
     name: 提交规范检查
-    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -84,6 +83,7 @@ jobs:
         with:
           fetch-depth: 0
       - name: Check Conventional Commits on PR commits
+        if: github.event_name == 'pull_request'
         run: |
           python3 - <<'PY'
           import os, re, subprocess, sys
@@ -200,8 +200,7 @@ jobs:
           python3 - <<'PY'
           import json, os, sys
           for job, state in json.loads(os.environ["RESULTS"]).items():
-              expected = "skipped" if job == "commit-lint" and os.environ["GITHUB_EVENT_NAME"] != "pull_request" else "success"
-              if state["result"] != expected:
+              if state["result"] != "success":
                   sys.exit(f"{job}: {state['result']}")
           PY
       - uses: actions/checkout@v4
@@ -214,7 +213,7 @@ jobs:
   publish:
     name: 发布五个 SWR 镜像
     needs: quality-gate
-    if: github.event_name == 'push'
+    if: "!cancelled() && github.event_name == 'push' && needs.quality-gate.result == 'success'"
     runs-on: ubuntu-latest
     timeout-minutes: 30
     outputs:
@@ -234,6 +233,20 @@ jobs:
             test "$(git rev-parse origin/main)" = "$GITHUB_SHA"
           fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
+      - name: Validate registry configuration before login
+        env:
+          SWR_REGISTRY: ${{ vars.SWR_REGISTRY }}
+          SWR_NAMESPACE: ${{ vars.SWR_NAMESPACE }}
+          SWR_USERNAME: ${{ secrets.SWR_USERNAME }}
+          SWR_PASSWORD: ${{ secrets.SWR_PASSWORD }}
+        run: |
+          for key in SWR_REGISTRY SWR_NAMESPACE SWR_USERNAME SWR_PASSWORD; do
+            if [[ -z ${!key} ]]; then
+              echo "::error::Missing $key. See docs/runbooks/release.md"
+              exit 1
+            fi
+          done
+          [[ "$SWR_REGISTRY" =~ ^[a-z0-9.-]+$ && "$SWR_NAMESPACE" =~ ^[a-z0-9_-]+$ ]]
       - uses: docker/login-action@v3
         with:
           registry: ${{ vars.SWR_REGISTRY }}
@@ -247,6 +260,7 @@ jobs:
 
   deploy:
     needs: publish
+    if: "!cancelled() && github.event_name == 'push' && needs.publish.result == 'success'"
     uses: ./.github/workflows/deploy-test.yml
     with:
       tag: ${{ needs.publish.outputs.tag }}
