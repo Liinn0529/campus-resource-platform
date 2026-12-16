@@ -1,0 +1,109 @@
+{
+  "id": "m1-room-lock",
+  "title": "Conflicting room blocks",
+  "invariant": "INV-01/02",
+  "module": "services/reservation-service",
+  "file": "services/reservation-service/src/main/java/cn/campus/resource/reservation/RoomBlockController.java",
+  "test_class": "RoomBlockTest",
+  "git_commit": "a9604fe4ecee21f3687c926feb142987bc5d1ee0",
+  "build_revision": "a9604fe4ecee21f3687c926feb142987bc5d1ee0-dirty",
+  "unit_only": false,
+  "m2_first_only": false,
+  "database": "local-postgres",
+  "started_utc": "2026-12-15T10:05:08.123047+00:00",
+  "status": "KILLED",
+  "stages": {
+    "upstream": {
+      "command": [
+        "mvn",
+        "-B",
+        "-ntp",
+        "-pl",
+        "services/platform-service",
+        "package",
+        "-DskipTests",
+        "-DgitCommit=a9604fe4ecee21f3687c926feb142987bc5d1ee0-dirty"
+      ],
+      "exit_code": 0
+    },
+    "baseline": {
+      "command": [
+        "mvn",
+        "-B",
+        "-ntp",
+        "-pl",
+        "services/reservation-service",
+        "test",
+        "-Dtest=RoomBlockTest",
+        "-DfailIfNoTests=true",
+        "-DgitCommit=a9604fe4ecee21f3687c926feb142987bc5d1ee0-dirty"
+      ],
+      "exit_code": 0,
+      "failures": [],
+      "tests": 9
+    },
+    "mutant": {
+      "command": [
+        "mvn",
+        "-B",
+        "-ntp",
+        "-pl",
+        "services/reservation-service",
+        "test",
+        "-Dtest=RoomBlockTest",
+        "-DfailIfNoTests=true",
+        "-DgitCommit=a9604fe4ecee21f3687c926feb142987bc5d1ee0-dirty"
+      ],
+      "exit_code": 1,
+      "failures": [
+        {
+          "test": "RoomBlockTest.maintenanceOpenIntervalConflictsWithExistingBookingsAndRestoresAvailability",
+          "type": "org.opentest4j.AssertionFailedError",
+          "line": 79,
+          "difference": "409->201"
+        },
+        {
+          "test": "RoomBlockTest.blocksEverySeatAllowsAdjacentIntervalsAndReleasesOnlyItsOwnSource",
+          "type": "org.opentest4j.AssertionFailedError",
+          "line": 66,
+          "difference": "409->201"
+        },
+        {
+          "test": "RoomBlockTest.firstRoomLockSerializesSeatClassroomAndMaintenanceRequests",
+          "type": "org.opentest4j.AssertionFailedError",
+          "line": 132,
+          "difference": "1->2"
+        }
+      ],
+      "tests": 9
+    },
+    "restored": {
+      "command": [
+        "mvn",
+        "-B",
+        "-ntp",
+        "-pl",
+        "services/reservation-service",
+        "test",
+        "-Dtest=RoomBlockTest",
+        "-DfailIfNoTests=true",
+        "-DgitCommit=a9604fe4ecee21f3687c926feb142987bc5d1ee0-dirty"
+      ],
+      "exit_code": 0,
+      "failures": [],
+      "tests": 9
+    }
+  },
+  "maven_exit_code": 1,
+  "revision_check": "caller-supplied archive SHA",
+  "edits": [
+    {
+      "line": 69,
+      "before": "if (blocks.conflict(input.roomId(), input.startAt().toInstant(),",
+      "after": "if (false && blocks.conflict(input.roomId(), input.startAt().toInstant(),"
+    }
+  ],
+  "sha256": "e3ecf49e02fbd687f82dd117a1ac05344fa0b4e6ea21d6240e9840aac1e404a0",
+  "restored": true,
+  "finished_utc": "2026-12-15T10:06:58.760788+00:00"
+}

@@ -1,0 +1,13 @@
+Running 1 test using 1 worker
+
+多分支临时联调，仅核对每个服务的独立版本，不能证明已合并或云端同版 {
+  platform: '54addbf3c0e47f2213fa7227642c27fbe1cb474a',
+  reservation: 'a9604fe4ecee21f3687c926feb142987bc5d1ee0',
+  classroom: 'e9c65772883c7d26c2c124bbc5edff7a00ff2c40',
+  maintenance: 'e9c65772883c7d26c2c124bbc5edff7a00ff2c40'
+}
+M2 申请 #1 占用 #1 保持，M3 工单 #1 占用 #2 已释放
+已验证本轮房间 #10、预约 #1、教室申请 #1、维修工单 #1 的审计记录
+  ok 1 e2e\integrated-cross-module.spec.ts:213:1 › Role4 · 四服务版本、20 条路由、两级审批、维修返工与释放、移动预约及跨模块审计 (1.4m)
+
+  1 passed (1.4m)
