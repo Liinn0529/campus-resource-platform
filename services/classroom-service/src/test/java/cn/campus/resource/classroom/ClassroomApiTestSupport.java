@@ -179,7 +179,7 @@ abstract class ClassroomApiTestSupport {
 
     protected void clearClassroomRows() {
         reservationJdbc().update("DELETE FROM reservation.seat_occupancy");
-        for (String table : List.of("approval_action", "classroom_event", "approval_step", "classroom_request")) {
+        for (String table : List.of("audit_outbox", "request_release", "approval_action", "classroom_event", "approval_step", "classroom_request")) {
             jdbc.update("DELETE FROM classroom." + table);
         }
     }

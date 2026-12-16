@@ -179,7 +179,7 @@ abstract class MaintenanceApiTestSupport {
 
     protected void clearMaintenanceRows() {
         reservationJdbc().update("DELETE FROM reservation.seat_occupancy");
-        for (String table : List.of("ticket_review", "ticket_event", "repair_ticket")) {
+        for (String table : List.of("audit_outbox", "ticket_review", "ticket_event", "repair_ticket")) {
             jdbc.update("DELETE FROM maintenance." + table);
         }
     }

@@ -54,6 +54,26 @@ class MaintenanceWorkflowTest extends MaintenanceApiTestSupport {
         assertThat(request(HttpMethod.POST,PATH,Map.of("roomId",Long.MAX_VALUE,"description","Fault"),student).getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
         assertThat(request(HttpMethod.GET,PATH+"?view=managed",null,admin).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
     }
+    @Test void eligibleReporterCannotBeAssignedToTheirOwnTicket() {
+        long id = report();
+        long reporter = platformUserId("demo_student_01");
+        String roles = "/api/v1/users/" + reporter + "/roles";
+        try {
+            assertThat(platformRequest(HttpMethod.PUT, roles,
+                    Map.of("roleCodes", List.of("STUDENT", "PROPERTY_STAFF")), admin).getStatusCode())
+                    .isEqualTo(HttpStatus.OK);
+            var result = request(HttpMethod.POST, PATH + "/" + id + "/assign",
+                    Map.of("assigneeId", reporter), manager);
+            assertThat(result.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+            assertThat(state(id)).isEqualTo("REPORTED");
+            assign(id);
+            assertThat(state(id)).isEqualTo("ASSIGNED");
+        } finally {
+            assertThat(platformRequest(HttpMethod.PUT, roles,
+                    Map.of("roleCodes", List.of("STUDENT")), admin).getStatusCode()).isEqualTo(HttpStatus.OK);
+        }
+    }
+
     @Test void assignmentRequiresActualManagerAndCurrentEligibleStaff() {
         long id=report();
         for(String token:List.of(student,staff,admin)) {
