@@ -24,6 +24,11 @@ class Delivery(unittest.TestCase):
             self.assertEqual(job["needs"], upstream)
             self.assertEqual(job.get("if"), f"!cancelled() && github.event_name == 'push' && needs.{upstream}.result == 'success'")
 
+    def test_deploy_inherits_secrets_and_exposes_nginx_conf(self):
+        self.assertEqual(self.jobs["deploy"].get("secrets"), "inherit")
+        ship = Path("deploy/huawei/ship.sh").read_text(encoding="utf-8")
+        self.assertIn("chmod 644 '$dir/deploy/huawei/nginx.conf'", ship)
+
 
 if __name__ == "__main__":
     unittest.main()

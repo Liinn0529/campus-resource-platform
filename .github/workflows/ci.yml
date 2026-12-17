@@ -262,5 +262,6 @@ jobs:
     needs: publish
     if: "!cancelled() && github.event_name == 'push' && needs.publish.result == 'success'"
     uses: ./.github/workflows/deploy-test.yml
+    secrets: inherit
     with:
       tag: ${{ needs.publish.outputs.tag }}
