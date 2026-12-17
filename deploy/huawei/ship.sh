@@ -22,6 +22,6 @@ unset SSH_KEY
 remote=(ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o IdentitiesOnly=yes
     -o UserKnownHostsFile="$hosts" -i "$key" "$SSH_USER@$SSH_HOST")
 git archive HEAD deploy/huawei scripts/{deploy-remote.sh,rollback.sh,smoke-integrated.py} |
-    "${remote[@]}" "umask 077 && mkdir '$dir' && tar -xf - -C '$dir'"
+    "${remote[@]}" "umask 077 && mkdir '$dir' && tar -xf - -C '$dir' && chmod 644 '$dir/deploy/huawei/nginx.conf'"
 "${remote[@]}" "bash '$dir/scripts/deploy-remote.sh' '$DEPLOY_ENV' '$RELEASE_TAG' '$GITHUB_SHA' '$IMAGE_PREFIX' '$GITHUB_ACTOR' '$id'"
 python3 scripts/smoke-integrated.py --base-url "${PUBLIC_URL:?}" --expected-commit "$GITHUB_SHA"
