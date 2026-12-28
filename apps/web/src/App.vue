@@ -115,6 +115,9 @@ onUnmounted(() => globalThis.window.removeEventListener('campus:session-expired'
           >
             管理
           </RouterLink>
+          <RouterLink to="/assistant">
+            智能助手
+          </RouterLink>
         </template>
       </nav>
       <div class="account">
