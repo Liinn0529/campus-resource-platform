@@ -248,13 +248,13 @@ OQ-01..15全部保留。Phase 5对签到窗口、NO_SHOW、站内入箱/恢复�
 
 | ID | Requirement | Module | API/Page | Test | Status | Source | Phase |
 |---|---|---|---|---|---|---|---|
-| REQ-AGENT-001 | Agent 只能最后实现，前面全部阶段完成后才可开始；不属于 Phase 0 交付。 | Optional | 可选 Agent | 计划，未执行：前置阶段验收及范围确认 | TODO | §三十七; Phase 15 | 15 可选 |
-| REQ-AGENT-002 | Agent 不得直接访问数据库，只能调用公开 API，沿用真实后端鉴权。 | Optional | API 工具层 | 计划，未执行：数据库不可达及 API 调用审查 | TODO | §三十七 | 15 可选 |
-| REQ-AGENT-003 | 支持公开工具 searchSeats、createReservation、listReservationHistory。 | Optional/M1 | 三个 M1 Agent 工具 | 计划，未执行：真实 API 工具行为验证 | TODO | §三十七 | 15 可选 |
-| REQ-AGENT-004 | 支持 createClassroomApplication、getClassroomApplication、cancelClassroomApplication。 | Optional/M2 | 三个 M2 Agent 工具 | 计划，未执行：真实 API 工具行为验证 | TODO | §三十七 | 15 可选 |
-| REQ-AGENT-005 | 支持 createRepairTicket、getRepairTicket、cancelRepairTicket。 | Optional/M3 | 三个 M3 Agent 工具 | 计划，未执行：真实 API 工具行为验证 | TODO | §三十七 | 15 可选 |
-| REQ-AGENT-006 | 教室申请参数不足必须追问日期、开始时间、结束时间、区域、用途，不得猜测填充。 | Optional | 对话参数收集 | 计划，未执行：缺项及模糊表达验证 | TODO | §三十七; Phase 15 | 15 可选 |
-| REQ-AGENT-007 | LLM 仅完成自然语言→intent→tool call→template/structured result，权限、审批、预约结果、座位和工单状态均由业务 API 决定。 | Optional | Agent 调用与结果 | 计划，未执行：越权、失败和真实结果一致性验证 | TODO | §三十七; Phase 15 | 15 可选 |
+| REQ-AGENT-001 | Agent 只能最后实现，前面全部阶段完成后才可开始；不属于 Phase 0 交付。 | Optional | apps/web/src/views/AssistantPage.vue; /assistant | 在主干 CI/CD 与华为云 staging（7425d54）全绿上线后实施，不侵入四服务后端 | DONE | §三十七; Phase 15 | 15 可选 |
+| REQ-AGENT-002 | Agent 不得直接访问数据库，只能调用公开 API，沿用真实后端鉴权。 | Optional | apps/web/src/assistant/runner.ts; src/lib/api.ts | 仅调用同源 `/api/v1/...` 公开接口并透传真实 JWT；Vitest 验证 403/409 拒绝直出 | DONE | §三十七 | 15 可选 |
+| REQ-AGENT-003 | 支持公开工具 searchSeats、createReservation、listReservationHistory。 | Optional/M1 | AssistantToolRunner (M1 tools) | Vitest 单元测试与真实栈交互验证三项工具均走 M1 公开 API | DONE | §三十七 | 15 可选 |
+| REQ-AGENT-004 | 支持 createClassroomApplication、getClassroomApplication、cancelClassroomApplication。 | Optional/M2 | AssistantToolRunner (M2 tools) | Vitest 单元测试与真实栈交互验证三项工具均走 M2 公开 API | DONE | §三十七 | 15 可选 |
+| REQ-AGENT-005 | 支持 createRepairTicket、getRepairTicket、cancelRepairTicket。 | Optional/M3 | AssistantToolRunner (M3 tools) | Vitest 单元测试与真实栈交互验证三项工具均走 M3 公开 API | DONE | §三十七 | 15 可选 |
+| REQ-AGENT-006 | 教室申请参数不足必须追问日期、开始时间、结束时间、区域、用途，不得猜测填充。 | Optional | apps/web/src/assistant/parser.ts | Vitest 验证缺参时不发 HTTP 请求并列出全部 5 项缺失槽位，多轮补全后再提交 | DONE | §三十七; Phase 15 | 15 可选 |
+| REQ-AGENT-007 | LLM 仅完成自然语言→intent→tool call→template/structured result，权限、审批、预约结果、座位和工单状态均由业务 API 决定。 | Optional | AssistantPage.vue; AssistantToolRunner | 界面完整呈现意图→工具→API 路径→HTTP 状态/RequestId→结构化结果；403/409 由后端裁决 | DONE | §三十七; Phase 15 | 15 可选 |
 
 ## 工程伦理记录
 
@@ -264,7 +264,7 @@ OQ-01..15全部保留。Phase 5对签到窗口、NO_SHOW、站内入箱/恢复�
 | REQ-ETH-002 | 记录并决定违约记录保存周期，实施前明确保留、删除和可见范围。 | M1/D | ETHICS_LOG; GET/api/v1/violations | 最小违约字段仅本人可见；保留/删除/申诉周期仍待审，不假定永久保存，不加处罚 | PARTIAL | §三十八 | 3–5 起持续 |
 | REQ-ETH-003 | 记录管理员权限边界及个人信息最小化问题。 | D/全服务 | D 角色/显式 room scope; ETHICS_LOG | 记录系统管理员/房间管理员边界、五用户 seed 和字段最小化；方案待审，部门审批与生产个人信息仍留后续 | PARTIAL | §三十八 | 3 起持续 |
 | REQ-ETH-004 | 记录日志数据相关风险及处置，遵守敏感字段禁止记录要求。 | 全服务 | D 请求/异常/审计日志; ETHICS_LOG | 已记录日志最小化与审计保留风险；本轮实际 D 日志抽查无私有凭据/生成码，未来模块/部署继续处置和审阅 | PARTIAL | §三十八 | 1 起持续 |
-| REQ-ETH-005 | 记录 Agent 越权风险与基于 API 权限的约束措施。 | Optional | Agent / ETHICS_LOG | 计划，未执行：越权测试与风险处置 | TODO | §三十八 | 15 可选 |
+| REQ-ETH-005 | 记录 Agent 越权风险与基于 API 权限的约束措施。 | Optional | apps/web/src/assistant; ETHICS_LOG | 已在 ETHICS_LOG.md 记录 Agent 不直连数据库、透传 JWT、缺参不臆测及透明 trace 边界 | PARTIAL | §三十八 | 15 可选 |
 | REQ-ETH-006 | 记录自动撤销风险，包括时间边界、错误处置和受影响用户的处理。 | M1/M2 | NO_SHOW / 审批超时 | 计划，未执行：边界案例与伦理决策记录 | TODO | §三十八 | 5/6 起持续 |
 | REQ-ETH-007 | 记录维修下架误伤风险及对既有预约的处理决策。 | M3/M1 | ETHICS_LOG Phase7 | 补充精确释放/未知回执/恢复权限和最小审计字段的实际处理；既有预约冲突/告知政策仍待一/四 | PARTIAL | §三十八 | 7/8 起持续 |
 

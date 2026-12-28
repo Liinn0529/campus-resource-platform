@@ -13,6 +13,7 @@ import AdminUsers from './views/AdminUsers.vue'
 import AdminRoles from './views/AdminRoles.vue'
 import AdminSettings from './views/AdminSettings.vue'
 import AdminAudit from './views/AdminAudit.vue'
+import AssistantPage from './views/AssistantPage.vue'
 import Forbidden from './views/AccessDeniedPage.vue'
 import { hasAccessToken } from './lib/api'
 import { useSessionStore } from './stores/session'
@@ -46,6 +47,7 @@ export const router = createRouter({
     { path: '/admin/roles', component: AdminRoles, meta: { requiresAuth: true, requiresRole: 'SYSTEM_ADMIN', requiresPermission: 'role:manage' } },
     { path: '/admin/settings', component: AdminSettings, meta: { requiresAuth: true, requiresRole: 'SYSTEM_ADMIN', requiresPermission: 'settings:manage' } },
     { path: '/admin/audit', component: AdminAudit, meta: { requiresAuth: true, requiresRole: 'SYSTEM_ADMIN', requiresPermission: 'audit:view' } },
+    { path: '/assistant', name: 'assistant', component: AssistantPage, meta: { requiresAuth: true } },
     ...workflowRoutes,
     { path: '/:pathMatch(.*)*', component: NotFound },
   ],
